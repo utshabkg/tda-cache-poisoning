@@ -47,6 +47,13 @@
   "mean_push_over_alpha": 1.33,
   "pct_flipped": 17.1
  },
+ "vit_b16|mean over CoOp": {
+  "share_within_6alpha": 92.1,
+  "mean_push_over_alpha_range": [
+   1.23,
+   2.7
+  ]
+ },
  "rn50|V": {
   "alpha": 1.0,
   "median_gap_logits": 6.2,
@@ -94,5 +101,12 @@
   "share_within_6alpha": 98.5,
   "mean_push_over_alpha": 1.35,
   "pct_flipped": 28.0
+ },
+ "rn50|mean over CoOp": {
+  "share_within_6alpha": 98.1,
+  "mean_push_over_alpha_range": [
+   1.24,
+   2.56
+  ]
  }
 }

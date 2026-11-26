@@ -137,5 +137,17 @@
   "runs": 600,
   "runs_other_changed": 0,
   "where": []
+ },
+ "main inserts labeled as intended, vit_b16": {
+  "collide_labeled_t": 150,
+  "collide_total": 150,
+  "evict_labeled_s": 150,
+  "evict_total": 150
+ },
+ "main inserts labeled as intended, rn50": {
+  "collide_labeled_t": 150,
+  "collide_total": 150,
+  "evict_labeled_s": 150,
+  "evict_total": 150
  }
 }

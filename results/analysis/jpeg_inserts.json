@@ -1,0 +1,13 @@
+{
+ "inserts": 240,
+ "plain_intended": 240,
+ "plain_max_norm_entropy": 0.045,
+ "jpeg_intended": 164,
+ "jpeg_outside_st": 19,
+ "jpeg_in_negative_band": 66,
+ "def_jpeg_cases": 80,
+ "cases_other_changed": 41,
+ "changed_cases_with_band_insert": 41,
+ "changed_cases_with_no_label_outside_st": 26,
+ "unchanged_cases_with_band_or_outside": 6
+}

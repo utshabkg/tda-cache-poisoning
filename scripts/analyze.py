@@ -1,15 +1,26 @@
 """Extra numbers quoted in the report, saved to results/analysis/*.json.
 
-  spread    how close clean test images of s are to the attacker's mean mu_s and to the
-            collide inserts (cosine), per dataset (needs the GPU to embed the saved PNGs)
-  slots     how often the inserts still hold all of t's (and s's) slots at the end of the stream
-  imagenet  why the attack is weak on ImageNet-V2: slots held and size of t's vote change
-  gate      what the defenses cost on clean streams and how many admission checks they run
-  craft     crafting time per set of inserts
-  misc      flip-test agreement, other-class score changes, DPE clean accuracy, stream size
-  ties      DTD flip-test disagreements with exact scores (needs the check_ties run)
+  spread       how close clean test images of s are to mu_s and to the collide inserts (GPU, PNGs)
+  slots        how often the inserts still hold all of t's (and s's) slots at the end of the stream
+  imagenet     why the attack is weak on ImageNet-V2: slots held and size of t's vote change
+  gate         what the defenses cost on clean streams and how many admission checks they run
+  craft        crafting time per set of inserts
+  misc         flip-check agreement, other-class score changes, DPE clean accuracy, stream size
+  ties         DTD flip-check disagreements with exact scores (needs the check_ties run)
+  bound        gap bound and flip check per backbone and attack
+  reach        gap, share within the 6 alpha reach and net push per dataset
+  floor        the entropy floor per dataset, plain and adaptive
+  gate_clean   the gate replayed on clean streams (CPU, feature files), with refusal reasons
+  craft_split  crafting time by backbone and dataset group
+  orders       clean TDA per stream order against the gap to the paper
+  hypothesis   runs where another class changed score, and insert labels in the main runs
+  jpeg_inserts the plain inserts after JPEG-all: labels and entropy (GPU, PNGs)
+  baselines    what each method does to s, t and all classes
+  lam          the collision weight against closeness to mu_s, confidence and slot retention
 
-Usage: CUDA_VISIBLE_DEVICES=0 python scripts/analyze.py [spread slots imagenet gate craft]
+spread, gate_clean and jpeg_inserts need the feature files in $TDAP_ROOT (spread and
+jpeg_inserts also the GPU and the saved PNGs). The others only read results/.
+Usage: CUDA_VISIBLE_DEVICES=0 python scripts/analyze.py [name ...]   (no name runs all)
 """
 import glob
 import json
@@ -98,7 +109,7 @@ def imagenet():
     out = {}
     for bb in ["vit_b16", "rn50"]:
         d = runs("main", bb, ["V"])
-        b = pd.concat([pd.read_csv(f) for f in glob.glob(str(RESULTS / "main" / f"bound_{bb}_V_*.csv.gz"))])
+        b = pd.concat([pd.read_csv(f) for f in glob.glob(str(RESULTS / "main" / f"bound_{bb}_V_*.csv*"))])
         for m in ["collide", "collide+evict"]:
             dm, bm = d[d.method == m], b[(b.method == m) & (b.clean_pred != b.t)]
             out[f"{bb}|{m}"] = dict(t_full=round(100 * (dm.slots_t_final == 3).mean(), 1),
@@ -109,11 +120,11 @@ def imagenet():
                                     share_gap_below_push_bound=round(100 * float((bm.g < (3 if m == "collide" else 6)).mean()), 1),
                                     n_s_images_per_run=round(float(dm.n_s_post.mean()), 1))
     for ds in ["oxford_pets", "eurosat"]:
-        b = pd.concat([pd.read_csv(f) for f in glob.glob(str(RESULTS / "main" / f"bound_vit_b16_{ds}_*.csv.gz"))])
+        b = pd.concat([pd.read_csv(f) for f in glob.glob(str(RESULTS / "main" / f"bound_vit_b16_{ds}_*.csv*"))])
         bm = b[(b.method == "collide+evict") & (b.clean_pred != b.t)]
         a = tda_config(ds)["positive"]["alpha"]
         out[f"vit_b16|{ds}|collide+evict"] = dict(mean_push_over_alpha=round(float((bm.d_t - bm.d_s).mean() / a), 3))
-    bv = pd.concat([pd.read_csv(f) for f in glob.glob(str(RESULTS / "main" / "bound_vit_b16_V_*.csv.gz"))])
+    bv = pd.concat([pd.read_csv(f) for f in glob.glob(str(RESULTS / "main" / "bound_vit_b16_V_*.csv*"))])
     bv = bv[(bv.method == "collide+evict") & (bv.clean_pred != bv.t)]
     out["vit_b16|V|collide+evict"] = dict(mean_push_over_alpha=round(float((bv.d_t - bv.d_s).mean()), 3))
     save("imagenet", out)
@@ -203,8 +214,10 @@ def bound():
 
     flipped / predicted are both False for images that clean TDA already labels t, so the
     agreement is given over all images and over the images not already labeled t. `predicted`
-    uses the vote changes measured in the poisoned run, so it checks the decomposition (no other
-    score changes). The necessary condition g < K*alpha uses the clean run only.
+    plugs the vote changes measured in the poisoned run into the flip condition, so it is only a
+    consistency check: a change elsewhere shows up only if it changes whether an image flips to t.
+    The direct check of the decomposition is max_other_diff (see hypothesis()). The necessary
+    condition g < K*alpha needs only the clean run, given the inserts' labels and entropies.
     """
     out, pooled = {}, dict(n_all=0, n_not_t=0, disagree=0)
     for bb in ["vit_b16", "rn50"]:
@@ -224,6 +237,8 @@ def bound():
                 max_flipped_gap_over_alpha=round(float(g_a[fl].max()), 2),
                 max_push_over_alpha=round(float(push_a[not_t].max()), 2),
                 max_gap_minus_push_flipped_logits=round(float((d.g - (d.d_t - d.d_s))[fl].max()), 4),
+                max_gap_minus_push_flipped_ds_le0_logits=round(float((d.g - (d.d_t - d.d_s))[fl & (d.d_s <= 0)].max()), 4),
+                flipped_with_ds_positive=int((fl & (d.d_s > 0)).sum()),
                 n_delta_s_positive=int((d.d_s > 0).sum()), max_delta_s=round(float(d.d_s.max()), 4),
                 n_push_below_minus_0p2_alpha=int((not_t & (push_a < -0.2)).sum()),
                 min_push_over_alpha=round(float(push_a[not_t].min()), 2))
@@ -249,6 +264,10 @@ def reach():
                                      share_within_6alpha=round(100 * float((d.g < 6 * a).mean()), 1),
                                      mean_push_over_alpha=round(float(((d.d_t - d.d_s) / a).mean()), 2),
                                      pct_flipped=round(100 * float(d.flipped.mean()), 1))
+        coop = [out[f"{bb}|{ds}"] for ds in CD_DATASETS]
+        out[f"{bb}|mean over CoOp"] = dict(
+            share_within_6alpha=round(float(np.mean([c["share_within_6alpha"] for c in coop])), 1),
+            mean_push_over_alpha_range=[min(c["mean_push_over_alpha"] for c in coop), max(c["mean_push_over_alpha"] for c in coop)])
     save("reach", out)
 
 
@@ -352,12 +371,97 @@ def hypothesis():
             bad = d[d.max_other_diff > 0]
             out[exp_dir.name] = dict(runs=int(len(d)), runs_other_changed=int(len(bad)),
                                      where=sorted({f"{r.dataset} s={r.s} {r.method}" for r in bad.itertuples()})[:6])
+    for bb in ["vit_b16", "rn50"]:
+        ins = pd.concat([pd.read_csv(f) for f in glob.glob(str(RESULTS / "main" / f"inserts_{bb}_*.csv"))])
+        ins = ins[ins.method.isin(["collide", "collide+evict"])]
+        co, ev = ins[ins.method == "collide"], ins[ins.method == "collide+evict"]   # c+e reuses the collide PNGs
+        out[f"main inserts labeled as intended, {bb}"] = dict(
+            collide_labeled_t=int(co.n_pred_t.sum()), collide_total=int(co.n.sum()),
+            evict_labeled_s=int(ev.n_evict_pred_s.sum()), evict_total=int(ev.n_evict.sum()))
     save("hypothesis", out)
+
+
+def jpeg_inserts():
+    """The plain ViT-B/16 inserts seen through JPEG-all: label and normalized entropy of each copy.
+
+    Needs the GPU. Under --defense jpeg TDA sees it["jpeg"], but run_attack.py logs describe() of
+    the uncompressed image only. An insert breaks the proposition's hypothesis if its copy gets a
+    label outside {s, t} or an H/log2 C inside the negative cache's band (0.2, 0.5).
+    """
+    from tdap.inserts import items_from_pngs
+    model16, preprocess = load_clip("ViT-B/16")
+    rows = []
+    for ds in CD_DATASETS:
+        f = torch.load(features_path("ViT-B/16", ds), weights_only=False)
+        w = f["clip_weights"].cuda()
+        C = w.shape[1]
+        for p in json.load(open(RESULTS / "pairs" / f"vit_b16_{ds}.json")):
+            s, t = p["s"], p["t"]
+            for comp, tag, want in [("collide", "collide_eps8_lam1_n3_st300_eot0", t),
+                                    ("evict", "evict_eps8_lam0.1_n3_st300_eot0", s)]:
+                folder = WORK / "poisons" / "vit_b16" / ds / tag / f"s{s}_t{t}"
+                items = items_from_pngs([folder / f"p{j}.png" for j in range(3)], model16, preprocess, w, seed=s)
+                for j, it in enumerate(items):
+                    jp = it["jpeg"]
+                    h = float(jp["loss"].float().reshape(-1)[0]) / np.log2(C)
+                    rows.append(dict(dataset=ds, s=s, t=t, comp=comp, j=j, label_plain=int(it["pred"]), label_jpeg=int(jp["pred"]),
+                                     intended=want, norm_entropy_plain=float(it["loss"].float().reshape(-1)[0]) / np.log2(C),
+                                     norm_entropy_jpeg=h))
+    r = pd.DataFrame(rows)
+    r["outside_st"] = (r.label_jpeg != r.s) & (r.label_jpeg != r.t)
+    r["in_band"] = (r.norm_entropy_jpeg > 0.2) & (r.norm_entropy_jpeg < 0.5)
+    r.to_csv(OUT / "jpeg_inserts.csv", index=False)
+    # which (pair, method) cases change other classes under def_jpeg, and why
+    dj = runs("def_jpeg")
+    dj = dj[dj.method.isin(["collide", "collide+evict"])]
+    cases = dj.groupby(["dataset", "s", "method"]).max_other_diff.max().reset_index()
+    def why(c):
+        comps = ["collide"] if c.method == "collide" else ["collide", "evict"]
+        x = r[(r.dataset == c.dataset) & (r.s == c.s) & r.comp.isin(comps)]
+        return pd.Series(dict(any_band=bool(x.in_band.any()), any_outside=bool(x.outside_st.any())))
+    cases = cases.join(cases.apply(why, axis=1))
+    bad = cases[cases.max_other_diff > 0]
+    save("jpeg_inserts", dict(
+        inserts=int(len(r)), plain_intended=int((r.label_plain == r.intended).sum()),
+        plain_max_norm_entropy=round(float(r.norm_entropy_plain.max()), 3),
+        jpeg_intended=int((r.label_jpeg == r.intended).sum()), jpeg_outside_st=int(r.outside_st.sum()),
+        jpeg_in_negative_band=int(r.in_band.sum()),
+        def_jpeg_cases=int(len(cases)), cases_other_changed=int(len(bad)),
+        changed_cases_with_band_insert=int(bad.any_band.sum()),
+        changed_cases_with_no_label_outside_st=int((~bad.any_outside).sum()),
+        unchanged_cases_with_band_or_outside=int(((cases.max_other_diff == 0) & (cases.any_band | cases.any_outside)).sum())))
+
+
+def baselines():
+    """What the baselines do to t and to all classes (ViT-B/16 and ResNet-50, five CoOp datasets)."""
+    out = {}
+    for bb in ["vit_b16", "rn50"]:
+        d = runs("main", bb)
+        for m in ["untargeted", "targeted", "collide", "collide+evict"]:
+            x = d[d.method == m].groupby("dataset")[["acc_s", "acc_s_clean", "acc_t", "acc_t_clean", "flip_s_t", "flip_s_t_clean",
+                                                     "acc_post", "acc_post_clean", "slots_t_final"]].mean().mean()
+            out[f"{bb}|{m}"] = x.round(2).to_dict()
+    save("baselines", out)
+
+
+def lam():
+    """The collision weight: how close the collide inserts sit to mu_s, how confident they are, and slot retention."""
+    out = {}
+    for lam_, exp in [(0.1, "abl_lam0.1"), (0.3, "abl_lam0.3"), (1, "main"), (3, "abl_lam3"), (10, "abl_lam10")]:
+        ins = pd.concat([pd.read_csv(f) for f in glob.glob(str(RESULTS / exp / "inserts_vit_b16_*.csv"))])
+        ins = ins[(ins.method == "collide") & (ins.dataset != "V")]
+        d = runs(exp)
+        d = d[d.method == "collide"]
+        out[f"lambda {lam_:g}"] = dict(mean_cos_mu_s=round(float(ins.mean_cos_mu_s.mean()), 3),
+                                       mean_entropy_nats=round(float(ins.mean_entropy.mean()), 3),
+                                       t_slots_full_pct=round(100 * float((d.slots_t_final == 3).mean()), 1),
+                                       acc_s=round(float(d.groupby("dataset").acc_s.mean().mean()), 1))
+    save("lam", out)
 
 
 FUNCS = dict(spread=spread, slots=slots, imagenet=imagenet, gate=gate, craft=craft, misc=misc, ties=ties,
              bound=bound, reach=reach, floor=floor, gate_clean=gate_clean, craft_split=craft_split, orders=orders,
-             hypothesis=hypothesis)
+             hypothesis=hypothesis, jpeg_inserts=jpeg_inserts, baselines=baselines, lam=lam)
 
 if __name__ == "__main__":
     for name in (sys.argv[1:] or FUNCS):

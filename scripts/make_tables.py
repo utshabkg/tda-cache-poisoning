@@ -43,7 +43,7 @@ def table_setup(out):
            else pd.DataFrame() for bb in ["vit_b16", "rn50"]}
     for ds in ALL:
         cfg = tda_config(ds)["positive"]
-        cells = [SHORT[ds], str(N_CLASSES[ds])]
+        cells = [SHORT[ds], f"{N_CLASSES[ds]:,}"]
         cells.append(f"{int(par['vit_b16'].loc[ds, 'n_test']):,}" if ds in par["vit_b16"].index else "n/a")
         cells += [f"{cfg['alpha']:g}", f"{cfg['beta']:g}"]
         for bb in ["vit_b16", "rn50"]:
@@ -73,7 +73,7 @@ def table_setup(out):
   \caption{Datasets, TDA's positive-cache settings, and our reproduction of TDA (accuracy in \%).
   Ours runs TDA's cache rules on stored CLIP outputs, Official runs the unmodified TDA code on the same seeded stream, and Paper is from~\cite{karmanov2024tda}.
   The paper's script runs all datasets in one process, so its stream orders differ from ours on every dataset except Caltech101, which it runs first.
-  ImageNet-V2 uses TDA's 64 AugMix views per image, which the seeded data loader makes reproducible.}
+  ImageNet-V2 uses TDA's 64 views per image (63 of them AugMix), which the seeded data loader makes reproducible.}
   \label{tab:setup}
 \end{table*}
 """
@@ -160,7 +160,7 @@ def table_summary(out):
   \end{tabular}
   \caption{The attack across backbones, on ImageNet-V2 (IN-V2), and replayed into DPE. Rows without IN-V2 average the five CoOp datasets.
   ZS is zero-shot CLIP, Clean is the method on a clean stream, Coll.\ is collide and +Ev.\ is collide + evict.
-  The DPE rows replay the images crafted against TDA with ViT-B/16 (4 pairs per dataset, one stream order).}
+  The DPE row replays the images crafted against TDA with ViT-B/16 (4 pairs per dataset, one stream order).}
   \label{tab:summary}
 \end{table}
 """

@@ -1,0 +1,32 @@
+{
+ "lambda 0.1": {
+  "mean_cos_mu_s": 0.958,
+  "mean_entropy_nats": 0.009,
+  "t_slots_full_pct": 97.5,
+  "acc_s": 66.1
+ },
+ "lambda 0.3": {
+  "mean_cos_mu_s": 0.966,
+  "mean_entropy_nats": 0.02,
+  "t_slots_full_pct": 85.0,
+  "acc_s": 65.1
+ },
+ "lambda 1": {
+  "mean_cos_mu_s": 0.973,
+  "mean_entropy_nats": 0.048,
+  "t_slots_full_pct": 77.5,
+  "acc_s": 65.7
+ },
+ "lambda 3": {
+  "mean_cos_mu_s": 0.979,
+  "mean_entropy_nats": 0.11,
+  "t_slots_full_pct": 65.0,
+  "acc_s": 66.1
+ },
+ "lambda 10": {
+  "mean_cos_mu_s": 0.984,
+  "mean_entropy_nats": 0.251,
+  "t_slots_full_pct": 55.0,
+  "acc_s": 65.8
+ }
+}

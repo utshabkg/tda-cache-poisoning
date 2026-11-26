@@ -45,24 +45,26 @@ bash scripts/launch.sh feat-vit 0 python scripts/extract_features.py --backbone 
    The job files in `jobs/` list every experiment behind the report.
 5. `scripts/summarize.py <exp>` turns `results/<exp>/runs_*.csv` into tables, `scripts/make_tables.py`
    and `scripts/make_figures.py` write the report's tables and figures, and `scripts/analyze.py`
-   writes the extra numbers the report quotes to `results/analysis/` (`gate_clean` replays the
-   gate on clean streams on the CPU, the others only read `results/`).
+   writes the extra numbers the report quotes to `results/analysis/` (`spread`, `gate_clean` and
+   `jpeg_inserts` need the feature files, `spread` and `jpeg_inserts` also the GPU and the saved
+   PNGs, the others only read `results/`).
    `scripts/make_slide_figures.py` makes the slide-sized charts in `figures/slides/`.
 
-To reproduce everything, run `jobs/vit_main.txt` first (the other job files reuse its crafted
-images), then `jobs/vit_defense.txt`, `jobs/vit_ablations.txt`, `jobs/rn50_and_v.txt` and
+To reproduce everything, run `jobs/vit_main.txt` first (`vit_defense.txt`, `vit_ablations.txt`
+and `dpe.txt` reuse its crafted images), then `jobs/vit_defense.txt`, `jobs/vit_ablations.txt`, `jobs/rn50_and_v.txt` and
 `jobs/dpe.txt`. Delete a `results/<exp>/` folder before re-running it, because results are split
 into one file per job and the loaders read every file in the folder.
 
-The TDA loop runs on the CPU for the large sweeps (it is latency-bound and the shared GPUs
-are often busy). It agrees with the exact GPU loop on 99.65 to 100% of predictions.
+Every attack and defense run uses a CPU copy of the TDA loop (it is latency-bound and the shared
+GPUs are often busy). On the clean official-order streams of the parity check it agrees with the
+GPU loop on 99.65 to 100% of predictions.
 
 ## Reproduction of TDA (CLIP ViT-B/16)
 
 `results/parity_vit_b16.csv`. "Ours" runs TDA over pre-computed features, "official"
 runs `third_party/TDA/tda_runner.py` on the same dataset alone. Both see the same
 shuffled stream, and they agree exactly. The paper runs all datasets in one process,
-so its shuffle orders differ from ours.
+so its shuffle orders differ from ours on every dataset except Caltech101, which it runs first.
 
 | Dataset | Zero-shot | TDA (ours) | TDA (official) | TDA (paper) |
 |---|---|---|---|---|

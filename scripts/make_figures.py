@@ -79,7 +79,8 @@ def fig_bound(bb="vit_b16"):
         print(f"[bound] {method}: {n} images, {n_flip} flipped, flipped below diagonal: {below}, "
               f"max y/alpha {y.max():.2f}")
     axes[0].set_ylabel(r"net push $(\Delta_t-\Delta_s)/\alpha$")
-    axes[0].legend(loc="upper left", markerscale=3, handletextpad=0.2, borderaxespad=0.1)
+    fig.legend(*axes[0].get_legend_handles_labels(), loc="upper center", ncol=2, markerscale=3, handletextpad=0.2,
+               bbox_to_anchor=(0.5, 1.08))
     fig.tight_layout(w_pad=0.6)
     save(fig, f"bound_{bb}")
 
