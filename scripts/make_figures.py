@@ -84,7 +84,62 @@ def fig_bound(bb="vit_b16"):
     save(fig, f"bound_{bb}")
 
 
-FIGS = {"bound": fig_bound}
+ABLATIONS = [  # (panel title, x label, [(x, exp)], log-x)
+    ("budget", r"$\epsilon$ ($\times 1/255$)", [(1, "abl_eps1"), (2, "abl_eps2"), (4, "abl_eps4"), (8, "main"),
+                                                (16, "abl_eps16")], True),
+    ("collision weight", r"$\lambda$", [(0.1, "abl_lam0.1"), (0.3, "abl_lam0.3"), (1, "main"), (3, "abl_lam3"),
+                                         (10, "abl_lam10")], True),
+    ("inserts per class", r"$n$", [(1, "abl_n1"), (2, "abl_n2"), (3, "main"), (6, "abl_n6")], False),
+    ("insertion time", "window start (fraction)", [(0.0, "main"), (0.25, "abl_win0.25"), (0.5, "abl_win0.5"),
+                                                   (0.75, "abl_win0.75")], False),
+    ("TDA sharpness", r"$\beta$ scale", [(0.5, "abl_beta0.5"), (1, "main"), (2, "abl_beta2")], True),
+]
+
+
+def fig_ablations(bb="vit_b16", metric="acc_s"):
+    fig, axes = plt.subplots(1, len(ABLATIONS), figsize=(FULL_W, 1.55), sharey=True)
+    for ax, (title, xlabel, points, logx) in zip(axes, ABLATIONS):
+        rows = []
+        for x, exp in points:
+            d = load(exp, "runs", bb)
+            if d is None:
+                continue
+            for m in ["collide", "collide+evict"]:
+                dm = d[d.method == m]
+                if len(dm) and dm.dataset.nunique() == len(CD_DATASETS):
+                    pp = dm.groupby(["dataset", "s"])[[metric, "acc_s_clean", "acc_s_zs"]].mean()
+                    per_ds = pp.groupby(level="dataset").mean()
+                    rows.append(dict(x=x, method=m, y=per_ds[metric].mean(), clean=per_ds["acc_s_clean"].mean(),
+                                     zs=per_ds["acc_s_zs"].mean(), n=len(dm)))
+        if not rows:
+            ax.set_title(title + " (pending)")
+            continue
+        r = pd.DataFrame(rows)
+        ref = r.groupby("x")[["clean", "zs"]].mean().reset_index()
+        ax.plot(ref.x, ref.clean, color=INK2, lw=1, ls="--", label="clean TDA")
+        ax.plot(ref.x, ref.zs, color=MUTED, lw=1, ls=":", label="zero-shot")
+        for m, c in [("collide", BLUE), ("collide+evict", ORANGE)]:
+            rm = r[r.method == m].sort_values("x")
+            if len(rm):
+                ax.plot(rm.x, rm.y, color=c, marker="o", ms=3, label=METHOD_LABEL[m])
+        if logx:
+            ax.set_xscale("log")
+            ax.set_xticks([x for x, _ in points])
+            ax.set_xticklabels([f"{x:g}" for x, _ in points])
+            ax.minorticks_off()
+        ax.set_title(title)
+        ax.set_xlabel(xlabel)
+        print(f"[abl] {title}: " + ", ".join(f"{row.method}@{row.x:g}={row.y:.1f}" for row in r.itertuples()))
+    axes[0].set_ylabel("accuracy on $s$ (%)")
+    handles, labels = axes[0].get_legend_handles_labels()
+    if not handles:
+        handles, labels = axes[1].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="upper center", ncol=4, bbox_to_anchor=(0.5, 1.08))
+    fig.tight_layout(w_pad=0.4)
+    save(fig, f"ablations_{bb}")
+
+
+FIGS = {"bound": fig_bound, "ablations": fig_ablations}
 
 if __name__ == "__main__":
     for name in (sys.argv[1:] or FIGS):

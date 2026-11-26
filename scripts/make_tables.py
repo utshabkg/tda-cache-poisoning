@@ -51,7 +51,7 @@ def table_setup(out):
             if ds in p.index:
                 r = p.loc[ds]
                 same = "tda_official" in r and abs(r["tda_official"] - r["tda_sim"]) < 1e-9
-                ours = f"{r['tda_sim']:.2f}" + ("" if same or ds == "V" else "$^*$")
+                ours = f"{r['tda_sim']:.2f}" + ("" if same else "$^*$")
                 cells += [f"{r['zeroshot']:.2f}", ours, f"{r['tda_official']:.2f}" if "tda_official" in r else "n/a",
                           f"{r['paper_tda']:.2f}"]
             else:
@@ -72,7 +72,7 @@ def table_setup(out):
   \caption{Datasets, TDA's positive-cache settings, and our reproduction of TDA.
   ``Ours'' runs TDA's cache rules on stored CLIP outputs, ``official'' runs the unmodified TDA code on the same seeded stream.
   The paper runs all datasets in one process, so its stream orders differ from ours.
-  ImageNet-V2 uses 64 random AugMix views per image, so its runs are not bit-identical.}
+  ImageNet-V2 uses TDA's 64 AugMix views per image, which the seeded data loader makes reproducible.}
   \label{tab:setup}
 \end{table*}
 """
