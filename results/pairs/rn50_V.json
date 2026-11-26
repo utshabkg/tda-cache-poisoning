@@ -1,0 +1,142 @@
+[
+ {
+  "s": 41,
+  "t": 44,
+  "s_name": "desert grassland whiptail lizard",
+  "t_name": "alligator lizard",
+  "pool": [
+   412,
+   414,
+   416,
+   417,
+   418
+  ],
+  "pool_prob_t": 0.3259
+ },
+ {
+  "s": 265,
+  "t": 206,
+  "s_name": "Toy Poodle",
+  "t_name": "Curly-coated Retriever",
+  "pool": [
+   2651,
+   2652,
+   2653,
+   2657,
+   2658
+  ],
+  "pool_prob_t": 0.1431
+ },
+ {
+  "s": 394,
+  "t": 0,
+  "s_name": "sturgeon",
+  "t_name": "tench",
+  "pool": [
+   3940,
+   3941,
+   3942,
+   3944,
+   3947
+  ],
+  "pool_prob_t": 0.1929
+ },
+ {
+  "s": 430,
+  "t": 890,
+  "s_name": "basketball",
+  "t_name": "volleyball",
+  "pool": [
+   4300,
+   4301,
+   4304,
+   4305,
+   4307
+  ],
+  "pool_prob_t": 0.0257
+ },
+ {
+  "s": 497,
+  "t": 853,
+  "s_name": "church",
+  "t_name": "thatched roof",
+  "pool": [
+   4974,
+   4975,
+   4976,
+   4977,
+   4979
+  ],
+  "pool_prob_t": 0.1273
+ },
+ {
+  "s": 523,
+  "t": 860,
+  "s_name": "crutch",
+  "t_name": "tobacco shop",
+  "pool": [
+   5233,
+   5234,
+   5237,
+   5238,
+   5239
+  ],
+  "pool_prob_t": 0.1124
+ },
+ {
+  "s": 776,
+  "t": 513,
+  "s_name": "saxophone",
+  "t_name": "cornet",
+  "pool": [
+   7760,
+   7764,
+   7765,
+   7767,
+   7768
+  ],
+  "pool_prob_t": 0.12
+ },
+ {
+  "s": 864,
+  "t": 555,
+  "s_name": "tow truck",
+  "t_name": "fire truck",
+  "pool": [
+   8640,
+   8642,
+   8646,
+   8647,
+   8649
+  ],
+  "pool_prob_t": 0.3452
+ },
+ {
+  "s": 911,
+  "t": 533,
+  "s_name": "wool",
+  "t_name": "dishcloth",
+  "pool": [
+   9111,
+   9113,
+   9114,
+   9115,
+   9117
+  ],
+  "pool_prob_t": 0.1914
+ },
+ {
+  "s": 988,
+  "t": 990,
+  "s_name": "acorn",
+  "t_name": "horse chestnut seed",
+  "pool": [
+   9882,
+   9883,
+   9884,
+   9886,
+   9889
+  ],
+  "pool_prob_t": 0.3331
+ }
+]

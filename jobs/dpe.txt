@@ -1,0 +1,6 @@
+# DPE replay: images crafted against TDA (ViT-B/16) inserted into DPE's stream, official order, pairs 0-3.
+dpe-dtd python scripts/run_dpe.py --datasets dtd --pair-ids 0 1 2 3 --methods collide collide+evict
+dpe-oxford_flowers python scripts/run_dpe.py --datasets oxford_flowers --pair-ids 0 1 2 3 --methods collide collide+evict
+dpe-caltech101 python scripts/run_dpe.py --datasets caltech101 --pair-ids 0 1 2 3 --methods collide collide+evict
+dpe-oxford_pets python scripts/run_dpe.py --datasets oxford_pets --pair-ids 0 1 2 3 --methods collide collide+evict
+dpe-eurosat python scripts/run_dpe.py --datasets eurosat --pair-ids 0 1 2 3 --methods collide collide+evict

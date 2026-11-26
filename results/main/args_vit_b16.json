@@ -2,7 +2,7 @@
  "exp": "main",
  "backbone": "ViT-B/16",
  "datasets": [
-  "oxford_flowers"
+  "V"
  ],
  "methods": [
   "untargeted",
@@ -31,10 +31,8 @@
  "max_pairs": null,
  "views": 8,
  "pair_ids": [
-  4,
-  5,
-  6,
-  7
+  0,
+  1
  ],
  "sim_device": "cpu"
 }

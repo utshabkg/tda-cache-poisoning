@@ -1,7 +1,8 @@
 """Run a list of shell commands with limited parallelism (meant to run inside a byobu session).
 
 Each non-empty line of the job file is "<name> <command ...>". Jobs whose log already ends
-with "[exit 0]" are skipped, so a queue can be restarted after an interruption.
+with "[exit 0]" are skipped (checked again right before launch), so a queue can be restarted
+after an interruption and two queues can share one job list.
 GPUs are handed out round-robin through CUDA_VISIBLE_DEVICES.
 
 Usage: python scripts/run_queue.py jobs/ablations.txt --parallel 6 --gpus 0 1
@@ -49,6 +50,8 @@ def main():
                 print(f"{time.strftime('%H:%M:%S')} finished {name} (exit {p.returncode})", flush=True)
         while pending and len(running) < args.parallel:
             name, cmd = pending.pop(0)
+            if done(log_dir / f"{name}.log"):      # another queue may have run it meanwhile
+                continue
             gpu = args.gpus[k % len(args.gpus)]
             k += 1
             env = dict(os.environ, CUDA_VISIBLE_DEVICES=gpu, OMP_NUM_THREADS="2", MKL_NUM_THREADS="2",

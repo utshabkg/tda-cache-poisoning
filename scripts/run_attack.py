@@ -262,6 +262,7 @@ def main():
                     bound.insert(0, "method", method)
                     bound.insert(0, "t", t)
                     bound.insert(0, "s", s)
+                    bound.insert(0, "dataset", ds)
                     bounds.append(bound)
                     print(f"[{ds}] s={pair['s_name']} t={pair['t_name']} {method} order {oi}: "
                           f"acc_s {row['acc_s_clean']:.1f}->{row['acc_s']:.1f} (zs {row['acc_s_zs']:.1f}), "

@@ -69,6 +69,10 @@ fetch https://huggingface.co/datasets/vaishaal/ImageNetV2/resolve/main/imagenetv
 [ -d "$D/imagenetv2/imagenetv2-matched-frequency-format-val" ] || $NICE tar -xf "$A/imagenetv2-matched-frequency.tar" -C "$D/imagenetv2"
 gdrive 1-61f_ol79pViBFDG_IDlUQSwoLcn2XXF "$D/imagenetv2/classnames.txt"
 
+# DPE (third_party/DPE) looks for two datasets under other folder names
+ln -sfn oxford_pets "$D/oxfordpets"
+ln -sfn oxford_flowers "$D/flowers102"
+
 # ---------------- CLIP weights (sha256 is part of the URL and checked by clip.load) ----------------
 fetch https://openaipublic.azureedge.net/clip/models/5806e77cd80f8b59890b7e101eabd078d9fb84e6937f9e85e4ecb61988df416f/ViT-B-16.pt "$C/ViT-B-16.pt"
 fetch https://openaipublic.azureedge.net/clip/models/afeb0e10f9e5a86da6080e35cf09123aca3b358a0c3e3b6c78a7b63bc04b6762/RN50.pt "$C/RN50.pt"
