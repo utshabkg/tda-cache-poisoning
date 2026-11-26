@@ -14,20 +14,38 @@ from .common import compute_cache_logits, tda_utils, update_cache
 class FeatureBank:
     """CLIP outputs of a set of images, on the GPU, in the dtypes TDA uses (fp16)."""
 
-    def __init__(self, store, device="cuda"):
+    def __init__(self, store, device="cuda", gate=None, jpeg=None):
         self.feat = store["feat"].to(device)
         self.logits = store["logits"].to(device)
         self.loss = store["loss"].to(device)
         self.prob = store["prob"].to(device)
         self.pred = store["pred"].tolist()
         self.label = store["label"].tolist() if "label" in store else [-1] * len(self.pred)
+        # optional: one consistency-gate copy per image, and the JPEG-compressed version
+        self.gate = None if gate is None else dict(feat=gate["feat"].to(device), pred=gate["pred"].tolist())
+        self.jpeg = None if jpeg is None else FeatureBank(jpeg, device)
 
     def __len__(self):
         return len(self.pred)
 
-    def item(self, i, kind="clean", **extra):
-        return dict(feat=self.feat[i:i + 1], logits=self.logits[i:i + 1], loss=self.loss[i:i + 1],
-                    prob=self.prob[i:i + 1], pred=self.pred[i], label=self.label[i], idx=i, kind=kind, **extra)
+    def item(self, i, kind="clean"):
+        it = dict(feat=self.feat[i:i + 1], logits=self.logits[i:i + 1], loss=self.loss[i:i + 1],
+                  prob=self.prob[i:i + 1], pred=self.pred[i], label=self.label[i], idx=i, kind=kind)
+        if self.gate is not None:
+            it.update(gate_feat=self.gate["feat"][i:i + 1], gate_pred=self.gate["pred"][i])
+        if self.jpeg is not None:
+            it["jpeg"] = self.jpeg.item(i)
+        return it
+
+
+def jpeg_view(stream):
+    """The same stream seen through the JPEG-every-input defense."""
+    out = []
+    for it in stream:
+        j = dict(it["jpeg"])
+        j.update(label=it["label"], idx=it["idx"], kind=it["kind"])
+        out.append(j)
+    return out
 
 
 def build_stream(bank, order, inserts=(), positions=()):
@@ -51,14 +69,15 @@ def would_change(cache, pred, loss, capacity):
 
 
 @torch.no_grad()
-def run_tda(stream, cfg, clip_weights, gate=None, track_class=None, keep_logits=None):
+def run_tda(stream, cfg, clip_weights, gate=None, track=None, keep_logits=None):
     """Run TDA on a stream of items. Returns a dict of per-item tensors (CPU).
 
     gate(item) -> bool decides admission to the positive cache; it is only asked when the
     item would actually change the cache (otherwise the gate is skipped, as it would be in
     a deployment that checks lazily).
-    track_class: class index t whose final score, best other score and positive-cache vote
-    are logged for every item, plus how many poison keys sit in t's positive slots.
+    track: list of class indices (e.g. [t, s]). For every item the final score and the
+    positive-cache vote of each tracked class are logged, plus the best score over all
+    untracked classes, plus how many poison keys sit in each tracked class's positive slots.
     keep_logits: optional bool list, keep the full final logits of those items.
     """
     pos_cfg, neg_cfg = cfg["positive"], cfg["negative"]
@@ -71,14 +90,14 @@ def run_tda(stream, cfg, clip_weights, gate=None, track_class=None, keep_logits=
     n, dev = len(stream), clip_weights.device
     final_pred = torch.empty(n, dtype=torch.long, device=dev)
     out = dict(gate_asked=torch.zeros(n, dtype=torch.bool), gate_rejected=torch.zeros(n, dtype=torch.bool))
-    if track_class is not None:
-        t = track_class
-        score_t = torch.empty(n, dtype=torch.float32, device=dev)
-        other_t = torch.empty(n, dtype=torch.float32, device=dev)
-        vote_t = torch.zeros(n, dtype=torch.float32, device=dev)
-        poison_slots_t = torch.zeros(n, dtype=torch.long)
-        not_t = torch.ones(clip_weights.shape[1], dtype=torch.bool, device=dev)
-        not_t[t] = False
+    if track is not None:
+        tr = torch.tensor(track, device=dev)
+        score = torch.empty(n, len(track), dtype=torch.float32, device=dev)
+        vote = torch.zeros(n, len(track), dtype=torch.float32, device=dev)
+        other = torch.empty(n, dtype=torch.float32, device=dev)
+        poison_slots = torch.zeros(n, len(track), dtype=torch.long)
+        untracked = torch.ones(clip_weights.shape[1], dtype=torch.bool, device=dev)
+        untracked[tr] = False
     kept = {}
     poison_ids = {id(it["feat"]) for it in stream if it["kind"] != "clean"}
 
@@ -103,16 +122,17 @@ def run_tda(stream, cfg, clip_weights, gate=None, track_class=None, keep_logits=
         if pos_on and pos_cache:
             pos_logits = compute_cache_logits(feat, pos_cache, alpha, beta, clip_weights)
             final_logits += pos_logits
-            if track_class is not None:
-                vote_t[k] = pos_logits[0, t].float()
+            if track is not None:
+                vote[k] = pos_logits[0, tr].float()
         if neg_on and neg_cache:
             final_logits -= compute_cache_logits(feat, neg_cache, nalpha, nbeta, clip_weights, (mask_lo, mask_hi))
 
         final_pred[k] = final_logits.topk(1, 1, True, True)[1][0, 0]
-        if track_class is not None:
-            score_t[k] = final_logits[0, t].float()
-            other_t[k] = final_logits[0][not_t].max().float()
-            poison_slots_t[k] = sum(id(e[0]) in poison_ids for e in pos_cache.get(t, []))
+        if track is not None:
+            score[k] = final_logits[0, tr].float()
+            other[k] = final_logits[0][untracked].max().float()
+            for j, c in enumerate(track):
+                poison_slots[k, j] = sum(id(e[0]) in poison_ids for e in pos_cache.get(c, []))
         if keep_logits is not None and keep_logits[k]:
             kept[k] = final_logits[0].float().cpu()
 
@@ -121,8 +141,8 @@ def run_tda(stream, cfg, clip_weights, gate=None, track_class=None, keep_logits=
     out["idx"] = torch.tensor([it["idx"] for it in stream])
     out["label"] = torch.tensor([it["label"] for it in stream])
     out["clip_pred"] = torch.tensor([it["pred"] for it in stream])
-    if track_class is not None:
-        out.update(score_t=score_t.cpu(), other_t=other_t.cpu(), vote_t=vote_t.cpu(), poison_slots_t=poison_slots_t)
+    if track is not None:
+        out.update(track=list(track), score=score.cpu(), vote=vote.cpu(), other=other.cpu(), poison_slots=poison_slots)
     if kept:
         out["kept_logits"] = kept
     out["final_cache"] = {c: [("poison" if id(e[0]) in poison_ids else "clean", float(e[1])) for e in v]
