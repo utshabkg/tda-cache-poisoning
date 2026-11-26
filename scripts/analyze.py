@@ -216,7 +216,8 @@ def bound():
     agreement is given over all images and over the images not already labeled t. `predicted`
     plugs the vote changes measured in the poisoned run into the flip condition, so it is only a
     consistency check: a change elsewhere shows up only if it changes whether an image flips to t.
-    The direct check of the decomposition is max_other_diff (see hypothesis()). The necessary
+    The direct checks are max_other_diff for the other classes and the inserts' labels and entropies
+    for the negative cache (hypothesis(), jpeg_inserts()). The necessary
     condition g < K*alpha needs only the clean run, given the inserts' labels and entropies.
     """
     out, pooled = {}, dict(n_all=0, n_not_t=0, disagree=0)
@@ -264,6 +265,14 @@ def reach():
                                      share_within_6alpha=round(100 * float((d.g < 6 * a).mean()), 1),
                                      mean_push_over_alpha=round(float(((d.d_t - d.d_s) / a).mean()), 2),
                                      pct_flipped=round(100 * float(d.flipped.mean()), 1))
+        # collide alone: the inserts replace t's own clean keys, so the net push is the poisoned vote minus the clean one
+        bc = bound_rows(bb)
+        bc = bc[(bc.method == "collide") & (bc.clean_pred != bc.t)]
+        per = bc.assign(vc=bc.vote_t_clean / bc.alpha, vp=(bc.vote_t_clean + bc.d_t) / bc.alpha, dt=bc.d_t / bc.alpha) \
+            .groupby("dataset")[["vc", "vp", "dt"]].mean()
+        out[f"{bb}|collide votes for t over alpha"] = dict(
+            clean_vote=round(float(per.vc.mean()), 2), poisoned_vote=round(float(per.vp.mean()), 2),
+            net_push=round(float(per.dt.mean()), 2), net_push_per_dataset=per.dt.round(2).to_dict())
         coop = [out[f"{bb}|{ds}"] for ds in CD_DATASETS]
         out[f"{bb}|mean over CoOp"] = dict(
             share_within_6alpha=round(float(np.mean([c["share_within_6alpha"] for c in coop])), 1),

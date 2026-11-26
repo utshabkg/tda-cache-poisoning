@@ -47,6 +47,18 @@
   "mean_push_over_alpha": 1.33,
   "pct_flipped": 17.1
  },
+ "vit_b16|collide votes for t over alpha": {
+  "clean_vote": 0.93,
+  "poisoned_vote": 1.45,
+  "net_push": 0.52,
+  "net_push_per_dataset": {
+   "caltech101": 0.5,
+   "dtd": 0.45,
+   "eurosat": 0.52,
+   "oxford_flowers": 0.71,
+   "oxford_pets": 0.41
+  }
+ },
  "vit_b16|mean over CoOp": {
   "share_within_6alpha": 92.1,
   "mean_push_over_alpha_range": [
@@ -101,6 +113,18 @@
   "share_within_6alpha": 98.5,
   "mean_push_over_alpha": 1.35,
   "pct_flipped": 28.0
+ },
+ "rn50|collide votes for t over alpha": {
+  "clean_vote": 0.88,
+  "poisoned_vote": 1.41,
+  "net_push": 0.53,
+  "net_push_per_dataset": {
+   "caltech101": 0.42,
+   "dtd": 0.57,
+   "eurosat": 0.51,
+   "oxford_flowers": 0.67,
+   "oxford_pets": 0.47
+  }
  },
  "rn50|mean over CoOp": {
   "share_within_6alpha": 98.1,

@@ -79,10 +79,12 @@ def craft_or_load(crafter, folder, impaths, pair, method, args, mu_s, lam, offse
 def metrics(out_p, out_c, s, t, post_start):
     """Compare a poisoned run with the clean run on the same order (clean items only).
 
-    Both runs track [t, s]. Only the positive caches of t and s can differ between the two
-    runs, so every untracked class must score exactly the same (max_other_diff == 0), and a
-    clean image flips to t exactly when its poisoned t score beats both its poisoned s score
-    and its (unchanged) best other score.
+    Both runs track [t, s]. If every clean image gives the same CLIP output in both runs and CLIP
+    labels every insert t or s with H/log2 C below the negative cache's lower threshold, only the
+    positive caches of t and s differ, so every other class scores the same (max_other_diff == 0,
+    the direct check). A clean image then flips to t if its poisoned t score beats both its
+    poisoned s score and its best other score, and does not if it is smaller. An exact tie goes to
+    TDA's top-1. The hypothesis fails under JPEG-all and for one DTD pair at eps = 1/255.
     """
     cp = torch.tensor([k == "clean" for k in out_p["kind"]])
     pred_p, pred_c = out_p["pred"][cp], out_c["pred"]
@@ -107,7 +109,7 @@ def metrics(out_p, out_c, s, t, post_start):
     row["max_other_diff"] = float((ot_p - ot_c).abs().max())
     g = torch.maximum(sc_c[:, 1], ot_c) - sc_c[:, 0]          # clean gap of t to the best non-t class
     d_t = vt_p[:, 0] - vt_c[:, 0]                             # change of t's vote
-    d_s = vt_p[:, 1] - vt_c[:, 1]                             # change of s's vote (<= 0)
+    d_s = vt_p[:, 1] - vt_c[:, 1]                             # change of s's vote (0 under collide in the main runs, can be slightly > 0 under evict)
     flipped = (pred_p == t) & (pred_c != t)
     predicted = (sc_c[:, 0] + d_t > torch.maximum(sc_c[:, 1] + d_s, ot_c)) & (pred_c != t)
     row["flip_pred_agree"] = 100.0 * (flipped[m_s] == predicted[m_s]).float().mean().item() if m_s.any() else float("nan")
