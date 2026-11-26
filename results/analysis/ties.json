@@ -1,0 +1,17 @@
+{
+ "images": 1540,
+ "disagreements": 4,
+ "predicted_margin_at_disagreements": [
+  -0.0117,
+  -0.0028,
+  -0.0098,
+  -0.0059
+ ],
+ "observed_margin_at_disagreements": [
+  0.0,
+  0.0,
+  0.0,
+  0.0
+ ],
+ "max_abs_predicted_minus_observed_margin": 0.0449
+}

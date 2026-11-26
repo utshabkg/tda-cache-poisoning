@@ -1,0 +1,30 @@
+{
+ "source": {
+  "label": "samoyed",
+  "entropy_nats": 0.1609,
+  "prob": 0.9717,
+  "cos_mu_s": 0.911
+ },
+ "collide": {
+  "label": "great_pyrenees",
+  "entropy_nats": 0.0345,
+  "prob": 0.9951,
+  "cos_mu_s": 0.978
+ },
+ "evict_source": {
+  "label": "samoyed",
+  "entropy_nats": 0.3691,
+  "prob": 0.9199,
+  "cos_mu_s": 0.93
+ },
+ "evict": {
+  "label": "samoyed",
+  "entropy_nats": 0.0205,
+  "prob": 0.998,
+  "cos_mu_s": -0.734
+ },
+ "pair": {
+  "s": "samoyed",
+  "t": "great_pyrenees"
+ }
+}

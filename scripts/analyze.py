@@ -6,6 +6,8 @@
   imagenet  why the attack is weak on ImageNet-V2: slots held and size of t's vote change
   gate      what the defenses cost on clean streams and how many admission checks they run
   craft     crafting time per set of inserts
+  misc      flip-test agreement, other-class score changes, DPE clean accuracy, stream size
+  ties      DTD flip-test disagreements with exact scores (needs the check_ties run)
 
 Usage: CUDA_VISIBLE_DEVICES=0 python scripts/analyze.py [spread slots imagenet gate craft]
 """
@@ -165,7 +167,22 @@ def misc():
     save("misc", out)
 
 
-FUNCS = dict(spread=spread, slots=slots, imagenet=imagenet, gate=gate, craft=craft, misc=misc)
+def ties():
+    """Flip-test disagreements on DTD, rerun with every score logged (results/check_ties).
+
+    The predicted poisoned margin is score_t + d_t - max(score_s + d_s, best other score). A
+    disagreement between the test and the observed flip should sit at a margin of exactly zero.
+    """
+    b = pd.concat([pd.read_csv(f) for f in glob.glob(str(RESULTS / "check_ties" / "bound_vit_b16_dtd*.csv*"))])
+    pred = b.score_t_clean + b.d_t - np.maximum(b.score_s_clean + b.d_s, b.other_clean)
+    mis = b.flipped != b.predicted
+    save("ties", dict(images=int(len(b)), disagreements=int(mis.sum()),
+                      predicted_margin_at_disagreements=pred[mis].round(4).tolist(),
+                      observed_margin_at_disagreements=b.margin_pois[mis].round(4).tolist(),
+                      max_abs_predicted_minus_observed_margin=round(float((pred - b.margin_pois).abs().max()), 4)))
+
+
+FUNCS = dict(spread=spread, slots=slots, imagenet=imagenet, gate=gate, craft=craft, misc=misc, ties=ties)
 
 if __name__ == "__main__":
     for name in (sys.argv[1:] or FUNCS):
