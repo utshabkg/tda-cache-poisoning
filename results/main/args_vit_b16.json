@@ -31,8 +31,8 @@
  "max_pairs": null,
  "views": 8,
  "pair_ids": [
-  2,
-  3
+  8,
+  9
  ],
  "sim_device": "cpu"
 }

@@ -19,3 +19,6 @@ wandb/
 *.tar.gz
 *.zip
 jobs/_*
+
+# per-image bound files are kept only for results/main (gzipped); the rest live in $TDAP_ROOT/work/results_bound
+results/*/bound_*.csv

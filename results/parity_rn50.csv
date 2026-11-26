@@ -1,0 +1,7 @@
+dataset,name,n_test,zeroshot,tda_sim,sim_seconds,tda_sim_cpu,cpu_seconds,cpu_gpu_pred_agree,cache_logits_max_diff,paper_clip,paper_tda,tda_official,official_seconds
+dtd,DTD,1692,42.91,43.26,44.4,43.38,0.8,99.65,0.0,40.37,43.74,43.26,57.0
+oxford_pets,Pets,3669,85.75,85.64,109.9,85.72,1.5,99.89,0.0,82.97,86.18,85.64,147.1
+caltech101,Caltech101,2465,87.83,89.49,94.1,89.49,2.1,100.0,0.0,87.26,89.7,89.49,114.8
+oxford_flowers,Flowers102,2463,65.98,68.53,41.0,68.53,3.2,100.0,0.0,62.77,68.74,68.53,192.0
+eurosat,EuroSAT,8100,36.14,39.84,181.2,39.88,2.9,99.81,0.0,25.79,42.11,39.84,451.7
+V,ImageNet-V2,10000,54.52,54.83,354.9,54.83,128.6,100.0,0.0,52.91,55.54,54.83,1563.4

@@ -45,8 +45,8 @@ def save(fig, name):
 def load(exp, kind="runs", bb="vit_b16", datasets=CD_DATASETS):
     dfs = []
     for ds in datasets:
-        for f in sorted(glob.glob(str(RESULTS / exp / f"{kind}_{bb}_{ds}.csv")) +
-                        glob.glob(str(RESULTS / exp / f"{kind}_{bb}_{ds}_p*.csv"))):
+        for f in sorted(glob.glob(str(RESULTS / exp / f"{kind}_{bb}_{ds}.csv*")) +
+                        glob.glob(str(RESULTS / exp / f"{kind}_{bb}_{ds}_p*.csv*"))):
             d = pd.read_csv(f)
             d["dataset"] = ds
             dfs.append(d)

@@ -1,0 +1,38 @@
+{
+ "exp": "main",
+ "backbone": "RN50",
+ "datasets": [
+  "V"
+ ],
+ "methods": [
+  "untargeted",
+  "targeted",
+  "collide",
+  "collide+evict"
+ ],
+ "n": 3,
+ "eps": 8,
+ "lam": 1.0,
+ "lam_evict": 0.1,
+ "steps": 300,
+ "eot": 0,
+ "gamma": 1.0,
+ "orders": 3,
+ "window": [
+  0.0,
+  0.1
+ ],
+ "beta_scale": 1.0,
+ "defense": "none",
+ "frr": 0.05,
+ "floor_q": 0.01,
+ "adaptive": false,
+ "pairs": 8,
+ "max_pairs": null,
+ "views": 8,
+ "pair_ids": [
+  8,
+  9
+ ],
+ "sim_device": "cpu"
+}
