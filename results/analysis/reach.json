@@ -57,7 +57,9 @@
    "eurosat": 0.52,
    "oxford_flowers": 0.71,
    "oxford_pets": 0.41
-  }
+  },
+  "insert_slots_of_t_when_image_arrives": 2.55,
+  "pct_images_with_all_3_slots_held": 77.3
  },
  "vit_b16|mean over CoOp": {
   "share_within_6alpha": 92.1,
@@ -124,7 +126,9 @@
    "eurosat": 0.51,
    "oxford_flowers": 0.67,
    "oxford_pets": 0.47
-  }
+  },
+  "insert_slots_of_t_when_image_arrives": 2.76,
+  "pct_images_with_all_3_slots_held": 84.6
  },
  "rn50|mean over CoOp": {
   "share_within_6alpha": 98.1,

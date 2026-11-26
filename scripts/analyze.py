@@ -268,11 +268,14 @@ def reach():
         # collide alone: the inserts replace t's own clean keys, so the net push is the poisoned vote minus the clean one
         bc = bound_rows(bb)
         bc = bc[(bc.method == "collide") & (bc.clean_pred != bc.t)]
-        per = bc.assign(vc=bc.vote_t_clean / bc.alpha, vp=(bc.vote_t_clean + bc.d_t) / bc.alpha, dt=bc.d_t / bc.alpha) \
-            .groupby("dataset")[["vc", "vp", "dt"]].mean()
+        per = bc.assign(vc=bc.vote_t_clean / bc.alpha, vp=(bc.vote_t_clean + bc.d_t) / bc.alpha, dt=bc.d_t / bc.alpha,
+                        full=(bc.slots_t == 3).astype(float)) \
+            .groupby("dataset")[["vc", "vp", "dt", "slots_t", "full"]].mean()
         out[f"{bb}|collide votes for t over alpha"] = dict(
             clean_vote=round(float(per.vc.mean()), 2), poisoned_vote=round(float(per.vp.mean()), 2),
-            net_push=round(float(per.dt.mean()), 2), net_push_per_dataset=per.dt.round(2).to_dict())
+            net_push=round(float(per.dt.mean()), 2), net_push_per_dataset=per.dt.round(2).to_dict(),
+            insert_slots_of_t_when_image_arrives=round(float(per.slots_t.mean()), 2),
+            pct_images_with_all_3_slots_held=round(100 * float(per.full.mean()), 1))
         coop = [out[f"{bb}|{ds}"] for ds in CD_DATASETS]
         out[f"{bb}|mean over CoOp"] = dict(
             share_within_6alpha=round(float(np.mean([c["share_within_6alpha"] for c in coop])), 1),

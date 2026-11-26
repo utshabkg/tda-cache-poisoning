@@ -56,8 +56,9 @@ and `dpe.txt` reuse its crafted images), then `jobs/vit_defense.txt`, `jobs/vit_
 into one file per job and the loaders read every file in the folder.
 
 Every TDA attack and defense run uses a CPU copy of the TDA loop (it is latency-bound and the
-shared GPUs are often busy). The DPE replay (`scripts/run_dpe.py`) runs DPE on the GPU. On the clean official-order streams of the parity check it agrees with the
-GPU loop on 99.65 to 100% of predictions.
+shared GPUs are often busy). On the clean official-order streams of the parity check, the CPU loop
+agrees with the GPU loop on 99.65 to 100% of predictions. The DPE replay (`scripts/run_dpe.py`)
+runs DPE on the GPU.
 
 ## Reproduction of TDA (CLIP ViT-B/16)
 
