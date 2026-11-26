@@ -1,0 +1,2 @@
+dataset,name,n_test,zeroshot,tda_sim,sim_seconds,paper_clip,paper_tda,tda_official,official_seconds
+dtd,DTD,1692,44.09,44.86,1.9,45.04,47.4,44.86,16.7

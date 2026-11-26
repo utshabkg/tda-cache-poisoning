@@ -1,0 +1,13 @@
+# torch and torchvision are installed first from the CUDA 12.1 wheel index (see scripts/setup_env.sh)
+ftfy
+regex
+tqdm
+pyyaml
+numpy<2          # wandb 0.15.12 (used by the unmodified TDA runner) needs NumPy 1.x
+scipy
+pandas
+matplotlib
+pillow
+gdown
+wandb==0.15.12   # imported by the unmodified TDA runner
+setuptools<70    # wandb 0.15.12 imports pkg_resources
