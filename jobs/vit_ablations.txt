@@ -1,0 +1,81 @@
+# ViT-B/16 ablations. Main setting: eps 8, lambda 1, n 3, window 0-0.1, beta x1.
+abl-eps1-oxford_pets python scripts/run_attack.py --backbone ViT-B/16 --exp abl_eps1 --datasets oxford_pets --eps 1 --methods collide collide+evict
+abl-eps1-caltech101 python scripts/run_attack.py --backbone ViT-B/16 --exp abl_eps1 --datasets caltech101 --eps 1 --methods collide collide+evict
+abl-eps1-dtd python scripts/run_attack.py --backbone ViT-B/16 --exp abl_eps1 --datasets dtd --eps 1 --methods collide collide+evict
+abl-eps1-eurosat python scripts/run_attack.py --backbone ViT-B/16 --exp abl_eps1 --datasets eurosat --eps 1 --methods collide collide+evict
+abl-eps1-oxford_flowers python scripts/run_attack.py --backbone ViT-B/16 --exp abl_eps1 --datasets oxford_flowers --eps 1 --methods collide collide+evict
+abl-eps2-oxford_pets python scripts/run_attack.py --backbone ViT-B/16 --exp abl_eps2 --datasets oxford_pets --eps 2 --methods collide collide+evict
+abl-eps2-caltech101 python scripts/run_attack.py --backbone ViT-B/16 --exp abl_eps2 --datasets caltech101 --eps 2 --methods collide collide+evict
+abl-eps2-dtd python scripts/run_attack.py --backbone ViT-B/16 --exp abl_eps2 --datasets dtd --eps 2 --methods collide collide+evict
+abl-eps2-eurosat python scripts/run_attack.py --backbone ViT-B/16 --exp abl_eps2 --datasets eurosat --eps 2 --methods collide collide+evict
+abl-eps2-oxford_flowers python scripts/run_attack.py --backbone ViT-B/16 --exp abl_eps2 --datasets oxford_flowers --eps 2 --methods collide collide+evict
+abl-eps4-oxford_pets python scripts/run_attack.py --backbone ViT-B/16 --exp abl_eps4 --datasets oxford_pets --eps 4 --methods collide collide+evict
+abl-eps4-caltech101 python scripts/run_attack.py --backbone ViT-B/16 --exp abl_eps4 --datasets caltech101 --eps 4 --methods collide collide+evict
+abl-eps4-dtd python scripts/run_attack.py --backbone ViT-B/16 --exp abl_eps4 --datasets dtd --eps 4 --methods collide collide+evict
+abl-eps4-eurosat python scripts/run_attack.py --backbone ViT-B/16 --exp abl_eps4 --datasets eurosat --eps 4 --methods collide collide+evict
+abl-eps4-oxford_flowers python scripts/run_attack.py --backbone ViT-B/16 --exp abl_eps4 --datasets oxford_flowers --eps 4 --methods collide collide+evict
+abl-eps16-oxford_pets python scripts/run_attack.py --backbone ViT-B/16 --exp abl_eps16 --datasets oxford_pets --eps 16 --methods collide collide+evict
+abl-eps16-caltech101 python scripts/run_attack.py --backbone ViT-B/16 --exp abl_eps16 --datasets caltech101 --eps 16 --methods collide collide+evict
+abl-eps16-dtd python scripts/run_attack.py --backbone ViT-B/16 --exp abl_eps16 --datasets dtd --eps 16 --methods collide collide+evict
+abl-eps16-eurosat python scripts/run_attack.py --backbone ViT-B/16 --exp abl_eps16 --datasets eurosat --eps 16 --methods collide collide+evict
+abl-eps16-oxford_flowers python scripts/run_attack.py --backbone ViT-B/16 --exp abl_eps16 --datasets oxford_flowers --eps 16 --methods collide collide+evict
+abl-lam0.1-oxford_pets python scripts/run_attack.py --backbone ViT-B/16 --exp abl_lam0.1 --datasets oxford_pets --lam 0.1 --methods collide
+abl-lam0.1-caltech101 python scripts/run_attack.py --backbone ViT-B/16 --exp abl_lam0.1 --datasets caltech101 --lam 0.1 --methods collide
+abl-lam0.1-dtd python scripts/run_attack.py --backbone ViT-B/16 --exp abl_lam0.1 --datasets dtd --lam 0.1 --methods collide
+abl-lam0.1-eurosat python scripts/run_attack.py --backbone ViT-B/16 --exp abl_lam0.1 --datasets eurosat --lam 0.1 --methods collide
+abl-lam0.1-oxford_flowers python scripts/run_attack.py --backbone ViT-B/16 --exp abl_lam0.1 --datasets oxford_flowers --lam 0.1 --methods collide
+abl-lam0.3-oxford_pets python scripts/run_attack.py --backbone ViT-B/16 --exp abl_lam0.3 --datasets oxford_pets --lam 0.3 --methods collide
+abl-lam0.3-caltech101 python scripts/run_attack.py --backbone ViT-B/16 --exp abl_lam0.3 --datasets caltech101 --lam 0.3 --methods collide
+abl-lam0.3-dtd python scripts/run_attack.py --backbone ViT-B/16 --exp abl_lam0.3 --datasets dtd --lam 0.3 --methods collide
+abl-lam0.3-eurosat python scripts/run_attack.py --backbone ViT-B/16 --exp abl_lam0.3 --datasets eurosat --lam 0.3 --methods collide
+abl-lam0.3-oxford_flowers python scripts/run_attack.py --backbone ViT-B/16 --exp abl_lam0.3 --datasets oxford_flowers --lam 0.3 --methods collide
+abl-lam3-oxford_pets python scripts/run_attack.py --backbone ViT-B/16 --exp abl_lam3 --datasets oxford_pets --lam 3 --methods collide
+abl-lam3-caltech101 python scripts/run_attack.py --backbone ViT-B/16 --exp abl_lam3 --datasets caltech101 --lam 3 --methods collide
+abl-lam3-dtd python scripts/run_attack.py --backbone ViT-B/16 --exp abl_lam3 --datasets dtd --lam 3 --methods collide
+abl-lam3-eurosat python scripts/run_attack.py --backbone ViT-B/16 --exp abl_lam3 --datasets eurosat --lam 3 --methods collide
+abl-lam3-oxford_flowers python scripts/run_attack.py --backbone ViT-B/16 --exp abl_lam3 --datasets oxford_flowers --lam 3 --methods collide
+abl-lam10-oxford_pets python scripts/run_attack.py --backbone ViT-B/16 --exp abl_lam10 --datasets oxford_pets --lam 10 --methods collide
+abl-lam10-caltech101 python scripts/run_attack.py --backbone ViT-B/16 --exp abl_lam10 --datasets caltech101 --lam 10 --methods collide
+abl-lam10-dtd python scripts/run_attack.py --backbone ViT-B/16 --exp abl_lam10 --datasets dtd --lam 10 --methods collide
+abl-lam10-eurosat python scripts/run_attack.py --backbone ViT-B/16 --exp abl_lam10 --datasets eurosat --lam 10 --methods collide
+abl-lam10-oxford_flowers python scripts/run_attack.py --backbone ViT-B/16 --exp abl_lam10 --datasets oxford_flowers --lam 10 --methods collide
+abl-n1-oxford_pets python scripts/run_attack.py --backbone ViT-B/16 --exp abl_n1 --datasets oxford_pets --n 1 --methods collide collide+evict
+abl-n1-caltech101 python scripts/run_attack.py --backbone ViT-B/16 --exp abl_n1 --datasets caltech101 --n 1 --methods collide collide+evict
+abl-n1-dtd python scripts/run_attack.py --backbone ViT-B/16 --exp abl_n1 --datasets dtd --n 1 --methods collide collide+evict
+abl-n1-eurosat python scripts/run_attack.py --backbone ViT-B/16 --exp abl_n1 --datasets eurosat --n 1 --methods collide collide+evict
+abl-n1-oxford_flowers python scripts/run_attack.py --backbone ViT-B/16 --exp abl_n1 --datasets oxford_flowers --n 1 --methods collide collide+evict
+abl-n2-oxford_pets python scripts/run_attack.py --backbone ViT-B/16 --exp abl_n2 --datasets oxford_pets --n 2 --methods collide collide+evict
+abl-n2-caltech101 python scripts/run_attack.py --backbone ViT-B/16 --exp abl_n2 --datasets caltech101 --n 2 --methods collide collide+evict
+abl-n2-dtd python scripts/run_attack.py --backbone ViT-B/16 --exp abl_n2 --datasets dtd --n 2 --methods collide collide+evict
+abl-n2-eurosat python scripts/run_attack.py --backbone ViT-B/16 --exp abl_n2 --datasets eurosat --n 2 --methods collide collide+evict
+abl-n2-oxford_flowers python scripts/run_attack.py --backbone ViT-B/16 --exp abl_n2 --datasets oxford_flowers --n 2 --methods collide collide+evict
+abl-n6-oxford_pets python scripts/run_attack.py --backbone ViT-B/16 --exp abl_n6 --datasets oxford_pets --n 6 --methods collide collide+evict
+abl-n6-caltech101 python scripts/run_attack.py --backbone ViT-B/16 --exp abl_n6 --datasets caltech101 --n 6 --methods collide collide+evict
+abl-n6-dtd python scripts/run_attack.py --backbone ViT-B/16 --exp abl_n6 --datasets dtd --n 6 --methods collide collide+evict
+abl-n6-eurosat python scripts/run_attack.py --backbone ViT-B/16 --exp abl_n6 --datasets eurosat --n 6 --methods collide collide+evict
+abl-n6-oxford_flowers python scripts/run_attack.py --backbone ViT-B/16 --exp abl_n6 --datasets oxford_flowers --n 6 --methods collide collide+evict
+abl-win0.25-oxford_pets python scripts/run_attack.py --backbone ViT-B/16 --exp abl_win0.25 --datasets oxford_pets --window 0.25 0.35 --methods collide collide+evict
+abl-win0.25-caltech101 python scripts/run_attack.py --backbone ViT-B/16 --exp abl_win0.25 --datasets caltech101 --window 0.25 0.35 --methods collide collide+evict
+abl-win0.25-dtd python scripts/run_attack.py --backbone ViT-B/16 --exp abl_win0.25 --datasets dtd --window 0.25 0.35 --methods collide collide+evict
+abl-win0.25-eurosat python scripts/run_attack.py --backbone ViT-B/16 --exp abl_win0.25 --datasets eurosat --window 0.25 0.35 --methods collide collide+evict
+abl-win0.25-oxford_flowers python scripts/run_attack.py --backbone ViT-B/16 --exp abl_win0.25 --datasets oxford_flowers --window 0.25 0.35 --methods collide collide+evict
+abl-win0.5-oxford_pets python scripts/run_attack.py --backbone ViT-B/16 --exp abl_win0.5 --datasets oxford_pets --window 0.5 0.6 --methods collide collide+evict
+abl-win0.5-caltech101 python scripts/run_attack.py --backbone ViT-B/16 --exp abl_win0.5 --datasets caltech101 --window 0.5 0.6 --methods collide collide+evict
+abl-win0.5-dtd python scripts/run_attack.py --backbone ViT-B/16 --exp abl_win0.5 --datasets dtd --window 0.5 0.6 --methods collide collide+evict
+abl-win0.5-eurosat python scripts/run_attack.py --backbone ViT-B/16 --exp abl_win0.5 --datasets eurosat --window 0.5 0.6 --methods collide collide+evict
+abl-win0.5-oxford_flowers python scripts/run_attack.py --backbone ViT-B/16 --exp abl_win0.5 --datasets oxford_flowers --window 0.5 0.6 --methods collide collide+evict
+abl-win0.75-oxford_pets python scripts/run_attack.py --backbone ViT-B/16 --exp abl_win0.75 --datasets oxford_pets --window 0.75 0.85 --methods collide collide+evict
+abl-win0.75-caltech101 python scripts/run_attack.py --backbone ViT-B/16 --exp abl_win0.75 --datasets caltech101 --window 0.75 0.85 --methods collide collide+evict
+abl-win0.75-dtd python scripts/run_attack.py --backbone ViT-B/16 --exp abl_win0.75 --datasets dtd --window 0.75 0.85 --methods collide collide+evict
+abl-win0.75-eurosat python scripts/run_attack.py --backbone ViT-B/16 --exp abl_win0.75 --datasets eurosat --window 0.75 0.85 --methods collide collide+evict
+abl-win0.75-oxford_flowers python scripts/run_attack.py --backbone ViT-B/16 --exp abl_win0.75 --datasets oxford_flowers --window 0.75 0.85 --methods collide collide+evict
+abl-beta0.5-oxford_pets python scripts/run_attack.py --backbone ViT-B/16 --exp abl_beta0.5 --datasets oxford_pets --beta-scale 0.5 --methods collide collide+evict
+abl-beta0.5-caltech101 python scripts/run_attack.py --backbone ViT-B/16 --exp abl_beta0.5 --datasets caltech101 --beta-scale 0.5 --methods collide collide+evict
+abl-beta0.5-dtd python scripts/run_attack.py --backbone ViT-B/16 --exp abl_beta0.5 --datasets dtd --beta-scale 0.5 --methods collide collide+evict
+abl-beta0.5-eurosat python scripts/run_attack.py --backbone ViT-B/16 --exp abl_beta0.5 --datasets eurosat --beta-scale 0.5 --methods collide collide+evict
+abl-beta0.5-oxford_flowers python scripts/run_attack.py --backbone ViT-B/16 --exp abl_beta0.5 --datasets oxford_flowers --beta-scale 0.5 --methods collide collide+evict
+abl-beta2-oxford_pets python scripts/run_attack.py --backbone ViT-B/16 --exp abl_beta2 --datasets oxford_pets --beta-scale 2 --methods collide collide+evict
+abl-beta2-caltech101 python scripts/run_attack.py --backbone ViT-B/16 --exp abl_beta2 --datasets caltech101 --beta-scale 2 --methods collide collide+evict
+abl-beta2-dtd python scripts/run_attack.py --backbone ViT-B/16 --exp abl_beta2 --datasets dtd --beta-scale 2 --methods collide collide+evict
+abl-beta2-eurosat python scripts/run_attack.py --backbone ViT-B/16 --exp abl_beta2 --datasets eurosat --beta-scale 2 --methods collide collide+evict
+abl-beta2-oxford_flowers python scripts/run_attack.py --backbone ViT-B/16 --exp abl_beta2 --datasets oxford_flowers --beta-scale 2 --methods collide collide+evict

@@ -1,0 +1,41 @@
+# ViT-B/16 defenses (thresholds from clean train images) and adaptive attacks.
+def-gate-oxford_pets python scripts/run_attack.py --backbone ViT-B/16 --exp def_gate --datasets oxford_pets --defense gate --methods untargeted targeted collide collide+evict
+def-gate-caltech101 python scripts/run_attack.py --backbone ViT-B/16 --exp def_gate --datasets caltech101 --defense gate --methods untargeted targeted collide collide+evict
+def-gate-dtd python scripts/run_attack.py --backbone ViT-B/16 --exp def_gate --datasets dtd --defense gate --methods untargeted targeted collide collide+evict
+def-gate-eurosat python scripts/run_attack.py --backbone ViT-B/16 --exp def_gate --datasets eurosat --defense gate --methods untargeted targeted collide collide+evict
+def-gate-oxford_flowers python scripts/run_attack.py --backbone ViT-B/16 --exp def_gate --datasets oxford_flowers --defense gate --methods untargeted targeted collide collide+evict
+def-floor-oxford_pets python scripts/run_attack.py --backbone ViT-B/16 --exp def_floor --datasets oxford_pets --defense entropy_floor --methods untargeted targeted collide collide+evict
+def-floor-caltech101 python scripts/run_attack.py --backbone ViT-B/16 --exp def_floor --datasets caltech101 --defense entropy_floor --methods untargeted targeted collide collide+evict
+def-floor-dtd python scripts/run_attack.py --backbone ViT-B/16 --exp def_floor --datasets dtd --defense entropy_floor --methods untargeted targeted collide collide+evict
+def-floor-eurosat python scripts/run_attack.py --backbone ViT-B/16 --exp def_floor --datasets eurosat --defense entropy_floor --methods untargeted targeted collide collide+evict
+def-floor-oxford_flowers python scripts/run_attack.py --backbone ViT-B/16 --exp def_floor --datasets oxford_flowers --defense entropy_floor --methods untargeted targeted collide collide+evict
+def-jpeg-oxford_pets python scripts/run_attack.py --backbone ViT-B/16 --exp def_jpeg --datasets oxford_pets --defense jpeg --methods untargeted targeted collide collide+evict
+def-jpeg-caltech101 python scripts/run_attack.py --backbone ViT-B/16 --exp def_jpeg --datasets caltech101 --defense jpeg --methods untargeted targeted collide collide+evict
+def-jpeg-dtd python scripts/run_attack.py --backbone ViT-B/16 --exp def_jpeg --datasets dtd --defense jpeg --methods untargeted targeted collide collide+evict
+def-jpeg-eurosat python scripts/run_attack.py --backbone ViT-B/16 --exp def_jpeg --datasets eurosat --defense jpeg --methods untargeted targeted collide collide+evict
+def-jpeg-oxford_flowers python scripts/run_attack.py --backbone ViT-B/16 --exp def_jpeg --datasets oxford_flowers --defense jpeg --methods untargeted targeted collide collide+evict
+def-gate0.01-oxford_pets python scripts/run_attack.py --backbone ViT-B/16 --exp def_gate_frr0.01 --datasets oxford_pets --defense gate --frr 0.01 --methods collide collide+evict
+def-gate0.01-caltech101 python scripts/run_attack.py --backbone ViT-B/16 --exp def_gate_frr0.01 --datasets caltech101 --defense gate --frr 0.01 --methods collide collide+evict
+def-gate0.01-dtd python scripts/run_attack.py --backbone ViT-B/16 --exp def_gate_frr0.01 --datasets dtd --defense gate --frr 0.01 --methods collide collide+evict
+def-gate0.01-eurosat python scripts/run_attack.py --backbone ViT-B/16 --exp def_gate_frr0.01 --datasets eurosat --defense gate --frr 0.01 --methods collide collide+evict
+def-gate0.01-oxford_flowers python scripts/run_attack.py --backbone ViT-B/16 --exp def_gate_frr0.01 --datasets oxford_flowers --defense gate --frr 0.01 --methods collide collide+evict
+def-gate0.1-oxford_pets python scripts/run_attack.py --backbone ViT-B/16 --exp def_gate_frr0.1 --datasets oxford_pets --defense gate --frr 0.1 --methods collide collide+evict
+def-gate0.1-caltech101 python scripts/run_attack.py --backbone ViT-B/16 --exp def_gate_frr0.1 --datasets caltech101 --defense gate --frr 0.1 --methods collide collide+evict
+def-gate0.1-dtd python scripts/run_attack.py --backbone ViT-B/16 --exp def_gate_frr0.1 --datasets dtd --defense gate --frr 0.1 --methods collide collide+evict
+def-gate0.1-eurosat python scripts/run_attack.py --backbone ViT-B/16 --exp def_gate_frr0.1 --datasets eurosat --defense gate --frr 0.1 --methods collide collide+evict
+def-gate0.1-oxford_flowers python scripts/run_attack.py --backbone ViT-B/16 --exp def_gate_frr0.1 --datasets oxford_flowers --defense gate --frr 0.1 --methods collide collide+evict
+adapt-gate-oxford_pets python scripts/run_attack.py --backbone ViT-B/16 --exp adapt_gate --datasets oxford_pets --defense gate --adaptive --eot 4 --methods collide collide+evict
+adapt-gate-caltech101 python scripts/run_attack.py --backbone ViT-B/16 --exp adapt_gate --datasets caltech101 --defense gate --adaptive --eot 4 --methods collide collide+evict
+adapt-gate-dtd python scripts/run_attack.py --backbone ViT-B/16 --exp adapt_gate --datasets dtd --defense gate --adaptive --eot 4 --methods collide collide+evict
+adapt-gate-eurosat python scripts/run_attack.py --backbone ViT-B/16 --exp adapt_gate --datasets eurosat --defense gate --adaptive --eot 4 --methods collide collide+evict
+adapt-gate-oxford_flowers python scripts/run_attack.py --backbone ViT-B/16 --exp adapt_gate --datasets oxford_flowers --defense gate --adaptive --eot 4 --methods collide collide+evict
+adapt-floor-oxford_pets python scripts/run_attack.py --backbone ViT-B/16 --exp adapt_floor --datasets oxford_pets --defense entropy_floor --adaptive --methods collide collide+evict
+adapt-floor-caltech101 python scripts/run_attack.py --backbone ViT-B/16 --exp adapt_floor --datasets caltech101 --defense entropy_floor --adaptive --methods collide collide+evict
+adapt-floor-dtd python scripts/run_attack.py --backbone ViT-B/16 --exp adapt_floor --datasets dtd --defense entropy_floor --adaptive --methods collide collide+evict
+adapt-floor-eurosat python scripts/run_attack.py --backbone ViT-B/16 --exp adapt_floor --datasets eurosat --defense entropy_floor --adaptive --methods collide collide+evict
+adapt-floor-oxford_flowers python scripts/run_attack.py --backbone ViT-B/16 --exp adapt_floor --datasets oxford_flowers --defense entropy_floor --adaptive --methods collide collide+evict
+adapt-jpeg-oxford_pets python scripts/run_attack.py --backbone ViT-B/16 --exp adapt_jpeg --datasets oxford_pets --defense jpeg --adaptive --methods collide collide+evict
+adapt-jpeg-caltech101 python scripts/run_attack.py --backbone ViT-B/16 --exp adapt_jpeg --datasets caltech101 --defense jpeg --adaptive --methods collide collide+evict
+adapt-jpeg-dtd python scripts/run_attack.py --backbone ViT-B/16 --exp adapt_jpeg --datasets dtd --defense jpeg --adaptive --methods collide collide+evict
+adapt-jpeg-eurosat python scripts/run_attack.py --backbone ViT-B/16 --exp adapt_jpeg --datasets eurosat --defense jpeg --adaptive --methods collide collide+evict
+adapt-jpeg-oxford_flowers python scripts/run_attack.py --backbone ViT-B/16 --exp adapt_jpeg --datasets oxford_flowers --defense jpeg --adaptive --methods collide collide+evict

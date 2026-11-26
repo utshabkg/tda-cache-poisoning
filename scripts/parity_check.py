@@ -1,8 +1,11 @@
 """Check that TDA over pre-computed features reproduces the official TDA runner.
 
 For each dataset: zero-shot CLIP accuracy, TDA run by our feature-level loop on the
-official stream order, TDA run by the unmodified third_party/TDA/tda_runner.py (one
-dataset per call, so both see the same seeded order), and the paper's numbers.
+official stream order (on the GPU, and on the CPU as used for the large experiment sweeps,
+with the share of identical predictions), TDA run by the unmodified
+third_party/TDA/tda_runner.py (one dataset per call, so both see the same seeded order),
+and the paper's numbers. It also checks that tdap.tda.cache_logits equals TDA's own
+compute_cache_logits on the GPU.
 Writes results/parity_<backbone>.csv.
 
 Usage: CUDA_VISIBLE_DEVICES=0 python scripts/parity_check.py --backbone ViT-B/16 [--official]
@@ -20,8 +23,23 @@ import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from tdap.common import (CD_DATASETS, CLIP_DIR, DATA, RESULTS, SHORT, TDA_DIR, bb_key,  # noqa: E402
-                         features_path, tda_config)
-from tdap.tda import FeatureBank, accuracy, build_stream, run_tda  # noqa: E402
+                         compute_cache_logits, features_path, tda_config, update_cache)
+from tdap.tda import FeatureBank, accuracy, build_stream, cache_logits, run_tda  # noqa: E402
+
+
+def check_cache_logits(bank, order, cfg, w, n=300):
+    """Max |difference| between our cache_logits and TDA's compute_cache_logits on a real cache."""
+    pos, neg, diff = {}, {}, 0.0
+    for i in order[:n]:
+        it = bank.item(i)
+        update_cache(pos, it["pred"], [it["feat"], it["loss"]], 3)
+        update_cache(neg, it["pred"], [it["feat"], it["loss"], it["prob"]], 2, True)
+        a = cache_logits(it["feat"], pos, 2.0, 5.0, w)
+        b = compute_cache_logits(it["feat"], pos, 2.0, 5.0, w)
+        c = cache_logits(it["feat"], neg, 0.117, 1.0, w, (0.03, 1.0))
+        d = compute_cache_logits(it["feat"], neg, 0.117, 1.0, w, (0.03, 1.0))
+        diff = max(diff, (a - b).abs().max().item(), (c - d).abs().max().item())
+    return diff
 
 # TDA paper (CVPR 2024), Tables 1 and 2: (zero-shot CLIP, TDA)
 PAPER = {
@@ -64,13 +82,22 @@ def main():
     for ds in args.datasets:
         f = torch.load(features_path(args.backbone, ds), weights_only=False)
         test, w = f["test"], f["clip_weights"].cuda()
+        order = f["official_order"].tolist()
         bank = FeatureBank(test)
         t0 = time.time()
-        out = run_tda(build_stream(bank, f["official_order"].tolist()), tda_config(ds), w)
+        out = run_tda(build_stream(bank, order), tda_config(ds), w)
         sim_acc, sim_time = accuracy(out), time.time() - t0
+        cl_diff = check_cache_logits(bank, order, tda_config(ds), w)
+        cpu_bank = FeatureBank(test, device="cpu")
+        t0 = time.time()
+        out_cpu = run_tda(build_stream(cpu_bank, order), tda_config(ds), f["clip_weights"])
+        cpu_acc, cpu_time = accuracy(out_cpu), time.time() - t0
+        agree = 100.0 * (out_cpu["pred"] == out["pred"]).float().mean().item()
         zs = 100.0 * (test["pred"] == test["label"]).float().mean().item()
         row = dict(dataset=ds, name=SHORT[ds], n_test=len(bank), zeroshot=round(zs, 2), tda_sim=round(sim_acc, 2),
-                   sim_seconds=round(sim_time, 1), paper_clip=PAPER[args.backbone][ds][0],
+                   sim_seconds=round(sim_time, 1), tda_sim_cpu=round(cpu_acc, 2), cpu_seconds=round(cpu_time, 1),
+                   cpu_gpu_pred_agree=round(agree, 2), cache_logits_max_diff=cl_diff,
+                   paper_clip=PAPER[args.backbone][ds][0],
                    paper_tda=PAPER[args.backbone][ds][1])
         if args.official:
             acc, secs = run_official(args.backbone, ds)

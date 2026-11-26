@@ -79,6 +79,23 @@ def gate_copy(x, params, differentiable=False):
     return x.clamp(0, 1)
 
 
+def random_view(x, gen, scale=(0.25, 1.0)):
+    """Random resized crop and horizontal flip, like the pre-augmentation of TDA's AugMix views."""
+    size = x.shape[-1]
+    area = size * size
+    s = scale[0] + (scale[1] - scale[0]) * torch.rand(1, generator=gen).item()
+    logr = math.log(3 / 4) + (math.log(4 / 3) - math.log(3 / 4)) * torch.rand(1, generator=gen).item()
+    r = math.exp(logr)
+    w = min(size, int(round(math.sqrt(s * area * r))))
+    h = min(size, int(round(math.sqrt(s * area / r))))
+    top = int(torch.randint(0, size - h + 1, (1,), generator=gen).item())
+    left = int(torch.randint(0, size - w + 1, (1,), generator=gen).item())
+    v = TF.resized_crop(x, top, left, h, w, [size, size], interpolation=TF.InterpolationMode.BILINEAR, antialias=True)
+    if torch.rand(1, generator=gen).item() < 0.5:
+        v = v.flip(-1)
+    return v
+
+
 def gate_generator(seed):
     g = torch.Generator()
     g.manual_seed(int(seed))

@@ -67,23 +67,42 @@ class Crafter:
     def logits(self, f):
         return 100.0 * f @ self.W        # TDA's fixed logit scale
 
-    def _loss(self, x, mode, s, t, mu_s, lam):
+    def _cls_term(self, z, c, ent_band):
+        """Make class c the confident prediction. With ent_band=(lo, hi), keep the entropy
+        inside [lo, hi] nats instead of driving it to zero (adaptive attack on an entropy floor)."""
+        tgt = torch.full((z.shape[0],), c, device=z.device)
+        if ent_band is None:
+            return F.cross_entropy(z, tgt, reduction="sum")
+        lo, hi = ent_band
+        logp = z.log_softmax(1)
+        ent = -(logp.exp() * logp).sum(1)
+        others = z.clone()
+        others[:, c] = -1e4
+        margin = F.relu(others.max(1).values - z[:, c] + 1.0)
+        return (F.relu(ent - hi) / hi + F.relu(lo - ent) / lo + margin).sum()
+
+    def _loss(self, x, mode, s, t, mu_s, lam, ent_band=None):
         f = self.embed(x)
         z = self.logits(f)
         n = x.shape[0]
         if mode == "untargeted":
             return -F.cross_entropy(z, torch.full((n,), s, device=x.device), reduction="sum"), f
         if mode == "evict":
-            loss = F.cross_entropy(z, torch.full((n,), s, device=x.device), reduction="sum")
-            return loss + lam * (f @ mu_s).sum(), f
-        loss = F.cross_entropy(z, torch.full((n,), t, device=x.device), reduction="sum")
+            return self._cls_term(z, s, ent_band) + lam * (f @ mu_s).sum(), f
+        loss = self._cls_term(z, t, ent_band)
         if mode == "collide":
             loss = loss + lam * (1 - f @ mu_s).sum()
         return loss, f
 
     def craft(self, x0, mode, s, t, mu_s=None, lam=0.0, eps=8 / 255, steps=300,
-              eot=0, gamma=1.0, seed=0):
-        """PGD from x0 ([n,3,224,224] in [0,1], on the 8-bit grid). Returns uint8 images."""
+              eot=0, gamma=1.0, seed=0, pre=None, ent_band=None, views=0):
+        """PGD from x0 ([n,3,224,224] in [0,1], on the 8-bit grid). Returns uint8 images.
+
+        eot>0: also optimize through `eot` random consistency-gate copies per step.
+        pre='jpeg': the model sees a JPEG version (straight-through gradient), against JPEG-all.
+        ent_band: keep the entropy in a band (against an entropy floor).
+        views>0: also optimize over random crops and flips (ImageNet-V2's AugMix input).
+        """
         x0 = x0.cuda()
         if mu_s is not None:
             mu_s = (mu_s / mu_s.norm()).float().cuda()
@@ -93,12 +112,17 @@ class Crafter:
             # step size decays linearly from eps/4 to eps/32
             step = eps / 4 * (1 - k / steps) + eps / 32 * (k / steps)
             x = (x0 + delta).clamp(0, 1)
-            loss, f = self._loss(x, mode, s, t, mu_s, lam)
+            xin = T.jpeg_bpda(x) if pre == "jpeg" else x
+            loss, f = self._loss(xin, mode, s, t, mu_s, lam, ent_band)
             for _ in range(eot):
                 xc = torch.cat([T.gate_copy(x[i:i + 1], T.sample_gate_params(gen), differentiable=True)
                                 for i in range(x.shape[0])])
-                lc, fc = self._loss(xc, mode, s, t, mu_s, lam)
+                lc, fc = self._loss(xc, mode, s, t, mu_s, lam, ent_band)
                 loss = loss + (lc + gamma * (1 - (f * fc).sum(-1)).sum()) / eot
+            if views:
+                xv = torch.cat([T.random_view(x[i:i + 1], gen) for i in range(x.shape[0]) for _ in range(views)])
+                lv, _ = self._loss(xv, mode, s, t, mu_s, lam, ent_band)
+                loss = loss + lv / views
             grad, = torch.autograd.grad(loss, delta)
             with torch.no_grad():
                 delta -= step * grad.sign()

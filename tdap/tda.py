@@ -1,14 +1,54 @@
 """TDA over pre-computed CLIP outputs.
 
-The loop is a copy of tda_runner.run_test_tda (TDA @ e697fb0) and calls TDA's own
-update_cache / compute_cache_logits, with three additions that do not change its math:
+The loop is a copy of tda_runner.run_test_tda (TDA @ e697fb0). It calls TDA's own
+update_cache, and cache_logits below is TDA's compute_cache_logits with `.cuda()` replaced
+by `.to(device)` so that the same fp16 math can also run on the CPU (the shared GPUs are
+often saturated by other jobs, and this loop is latency-bound). On the GPU both functions
+give identical results (checked in scripts/parity_check.py). Three additions do not change
+TDA's math:
   * a stream can contain inserted items (poisons) next to the clean test images,
   * an optional admission check (gate) runs before an item may enter the positive cache,
   * per-item scores of one tracked class t are logged for the bound analysis.
 """
 import torch
+import torch.nn.functional as F
 
-from .common import compute_cache_logits, tda_utils, update_cache
+from .common import tda_utils, update_cache
+
+
+def cache_logits(image_features, cache, alpha, beta, clip_weights, neg_mask_thresholds=None):
+    """TDA's compute_cache_logits, device-agnostic."""
+    with torch.no_grad():
+        cache_keys = []
+        cache_values = []
+        for class_index in sorted(cache.keys()):
+            for item in cache[class_index]:
+                cache_keys.append(item[0])
+                if neg_mask_thresholds:
+                    cache_values.append(item[2])
+                else:
+                    cache_values.append(class_index)
+        dev = image_features.device
+        cache_keys = torch.cat(cache_keys, dim=0).permute(1, 0)
+        if neg_mask_thresholds:
+            cache_values = torch.cat(cache_values, dim=0)
+            cache_values = (((cache_values > neg_mask_thresholds[0]) & (cache_values < neg_mask_thresholds[1])).type(torch.int8)).to(dev).half()
+        else:
+            cache_values = (F.one_hot(torch.Tensor(cache_values).to(torch.int64), num_classes=clip_weights.size(1))).to(dev).half()
+        affinity = image_features @ cache_keys
+        cache_logits = ((-1) * (beta - beta * affinity)).exp() @ cache_values
+        return alpha * cache_logits
+
+
+def items_to(items, device):
+    """Move stream items (and their gate / JPEG copies) to a device."""
+    out = []
+    for it in items:
+        it = {k: (v.to(device) if torch.is_tensor(v) else v) for k, v in it.items()}
+        if isinstance(it.get("jpeg"), dict):
+            it["jpeg"] = {k: (v.to(device) if torch.is_tensor(v) else v) for k, v in it["jpeg"].items()}
+        out.append(it)
+    return out
 
 
 class FeatureBank:
@@ -120,12 +160,12 @@ def run_tda(stream, cfg, clip_weights, gate=None, track=None, keep_logits=None):
 
         final_logits = logits.clone()
         if pos_on and pos_cache:
-            pos_logits = compute_cache_logits(feat, pos_cache, alpha, beta, clip_weights)
+            pos_logits = cache_logits(feat, pos_cache, alpha, beta, clip_weights)
             final_logits += pos_logits
             if track is not None:
                 vote[k] = pos_logits[0, tr].float()
         if neg_on and neg_cache:
-            final_logits -= compute_cache_logits(feat, neg_cache, nalpha, nbeta, clip_weights, (mask_lo, mask_hi))
+            final_logits -= cache_logits(feat, neg_cache, nalpha, nbeta, clip_weights, (mask_lo, mask_hi))
 
         final_pred[k] = final_logits.topk(1, 1, True, True)[1][0, 0]
         if track is not None:

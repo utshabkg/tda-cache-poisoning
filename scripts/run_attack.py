@@ -26,7 +26,7 @@ from tdap.attack import Crafter, load_base_images, select_pairs  # noqa: E402
 from tdap.common import (CD_DATASETS, RESULTS, WORK, bb_key, features_path, load_clip,  # noqa: E402
                          tda_config)
 from tdap.inserts import describe, items_from_pngs, save_pngs  # noqa: E402
-from tdap.tda import FeatureBank, build_stream, jpeg_view, run_tda  # noqa: E402
+from tdap.tda import FeatureBank, build_stream, items_to, jpeg_view, run_tda  # noqa: E402
 
 N_BASE_MAX = 9            # pool[:9] are base-image candidates, pool[9:] give mu_s
 
@@ -39,21 +39,25 @@ def stream_orders(official, n_orders):
     return orders
 
 
-def insert_positions(n_clean, n, window, seed):
-    rng = np.random.default_rng(seed)
+def insert_window(n_clean, n, window):
     lo = int(window[0] * n_clean)
-    hi = max(int(window[1] * n_clean), lo + n)
+    return lo, max(int(window[1] * n_clean), lo + n)
+
+
+def insert_positions(n_clean, n, window, seed):
+    """n distinct clean-stream positions inside the window; inserts go right before them."""
+    rng = np.random.default_rng(seed)
+    lo, hi = insert_window(n_clean, n, window)
     return sorted(rng.choice(np.arange(lo, hi), size=n, replace=False).tolist())
 
 
 def pool_split(pool):
-    if len(pool) >= N_BASE_MAX + 3:
-        return pool[:N_BASE_MAX], pool[N_BASE_MAX:]
-    half = len(pool) // 2
-    return pool[:half], pool[half:]
+    """Base-image candidates and the images that give mu_s (16 -> 9 + 7, 5 -> 3 + 2)."""
+    k = min(N_BASE_MAX, len(pool) - 2)
+    return pool[:k], pool[k:]
 
 
-def craft_or_load(crafter, folder, f, pair, method, args, mu_s, lam, offset=0):
+def craft_or_load(crafter, folder, impaths, pair, method, args, mu_s, lam, offset=0, craft_kw=None):
     """Craft (or reuse cached) args.n images of one kind. offset picks later base images."""
     folder = Path(folder)
     paths = [folder / f"p{j}.png" for j in range(args.n)]
@@ -62,17 +66,17 @@ def craft_or_load(crafter, folder, f, pair, method, args, mu_s, lam, offset=0):
     bases, _ = pool_split(pair["pool"])
     if offset + args.n > len(bases):
         offset = 0
-    base_paths = [f["train_impaths"][i] for i in bases[offset:offset + args.n]]
+    base_paths = [impaths[i] for i in bases[offset:offset + args.n]]
     x0 = load_base_images(base_paths)
     t0 = time.time()
     u8 = crafter.craft(x0, method, pair["s"], pair["t"], mu_s=mu_s, lam=lam, eps=args.eps / 255,
-                       steps=args.steps, eot=args.eot, gamma=args.gamma, seed=pair["s"])
+                       steps=args.steps, eot=args.eot, gamma=args.gamma, seed=pair["s"], **(craft_kw or {}))
     secs = time.time() - t0
     save_pngs(u8, folder)
     return paths, secs
 
 
-def metrics(out_p, out_c, s, t, positions):
+def metrics(out_p, out_c, s, t, post_start):
     """Compare a poisoned run with the clean run on the same order (clean items only).
 
     Both runs track [t, s]. Only the positive caches of t and s can differ between the two
@@ -83,7 +87,7 @@ def metrics(out_p, out_c, s, t, positions):
     cp = torch.tensor([k == "clean" for k in out_p["kind"]])
     pred_p, pred_c = out_p["pred"][cp], out_c["pred"]
     label, clip_pred = out_c["label"], out_c["clip_pred"]
-    post = torch.arange(len(label)) >= max(positions)
+    post = torch.arange(len(label)) >= post_start      # clean images after the insertion window
     m_s, m_t = post & (label == s), post & (label == t)
     m_o = post & (label != s) & (label != t)
     acc = lambda p, m: 100.0 * (p[m] == label[m]).float().mean().item() if m.any() else float("nan")  # noqa: E731
@@ -134,10 +138,16 @@ def main():
     ap.add_argument("--defense", default="none", choices=["none", "gate", "entropy_floor", "jpeg"])
     ap.add_argument("--frr", type=float, default=0.05, help="gate: target false-rejection rate on clean train images")
     ap.add_argument("--floor-q", type=float, default=0.01, help="entropy floor: train quantile")
+    ap.add_argument("--adaptive", action="store_true",
+                    help="craft against the defense: EOT through gate copies (gate), entropy band (entropy_floor), "
+                         "JPEG with straight-through gradients (jpeg)")
     ap.add_argument("--pairs", type=int, default=8)
     ap.add_argument("--max-pairs", type=int, default=None, help="only run the first k pairs (pilots)")
+    ap.add_argument("--views", type=int, default=8, help="ImageNet-V2: random crop/flip views per PGD step")
+    ap.add_argument("--pair-ids", type=int, nargs="+", default=None, help="run only these pair indices")
+    ap.add_argument("--sim-device", default="cpu", help="device of the TDA loop (cpu or cuda)")
     args = ap.parse_args()
-    torch.set_num_threads(8)
+    torch.set_num_threads(2)
     bb = bb_key(args.backbone)
     out_dir = RESULTS / args.exp
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -153,14 +163,22 @@ def main():
         cfg = tda_config(ds)
         cfg["positive"]["beta"] *= args.beta_scale
         w = f["clip_weights"].cuda()
+        w_sim = f["clip_weights"].to(args.sim_device)
         C = w.shape[1]
-        bank = FeatureBank(f["test"], gate=f.get("test_gate"), jpeg=f.get("test_jpeg"))
+        bank = FeatureBank(f["test"], device=args.sim_device, gate=f.get("test_gate"), jpeg=f.get("test_jpeg"))
+        # ImageNet-V2 has no train split: the attacker's images are held out of the test stream
+        holdout = ds == "V"
+        src = f["test"] if holdout else f["train"]
+        impaths = f["test_impaths"] if holdout else f["train_impaths"]
         pairs_path = RESULTS / "pairs" / f"{bb}_{ds}.json"     # fixed once, shared by all experiments
         if not pairs_path.exists():
             pairs_path.parent.mkdir(exist_ok=True)
             with open(pairs_path, "w") as fh:
-                json.dump(select_pairs(f["train"], f["classnames"], n_pairs=args.pairs), fh, indent=1)
+                json.dump(select_pairs(src, f["classnames"], n_pairs=args.pairs, pool_size=5 if holdout else 16),
+                          fh, indent=1)
         pairs = json.load(open(pairs_path))[:args.max_pairs]
+        pair_ids = args.pair_ids if args.pair_ids is not None else list(range(len(pairs)))
+        suffix = "" if args.pair_ids is None else "_p" + "-".join(map(str, args.pair_ids))
         orders = stream_orders(f["official_order"], args.orders)
 
         gate, dinfo = None, {}
@@ -172,26 +190,41 @@ def main():
             gate = D.make_entropy_floor(dinfo["h_min"])
         if dinfo:
             print(f"[{ds}] defense {args.defense}: {dinfo}", flush=True)
+        craft_kw, adapt_tag = (dict(views=args.views), f"_v{args.views}") if holdout else ({}, "")
+        if args.adaptive:
+            if args.defense == "gate":
+                assert args.eot > 0, "the adaptive attack on the gate needs --eot > 0"
+                adapt_tag = "_adgate"
+            elif args.defense == "entropy_floor":
+                craft_kw = dict(ent_band=(1.05 * dinfo["h_min"], 1.5 * dinfo["h_min"]))
+                adapt_tag = f"_adfloor{args.floor_q:g}"
+            elif args.defense == "jpeg":
+                craft_kw = dict(pre="jpeg")
+                adapt_tag = "_adjpeg"
 
         crafter = Crafter(model32, w)
         rows, bounds, ins_rows = [], [], []
-        for pair in pairs:
+        for pid in pair_ids:
+            pair = pairs[pid]
             s, t = pair["s"], pair["t"]
             _, mu_idx = pool_split(pair["pool"])
-            mu_s = f["train"]["feat"][mu_idx].float().mean(0)
+            mu_s = src["feat"][mu_idx].float().mean(0)
             mu_s = mu_s / mu_s.norm()
             clean_runs = {}
             for method in args.methods:
                 items, secs = [], 0.0
                 for ci, comp in enumerate(method.split("+")):
-                    lam = args.lam_evict if comp == "evict" else args.lam
+                    lam = {"evict": args.lam_evict, "collide": args.lam}.get(comp, 0.0)
                     tag = f"{comp}_eps{args.eps:g}_lam{lam:g}_n{args.n}_st{args.steps}_eot{args.eot}"
                     if args.eot:
                         tag += f"_g{args.gamma:g}"
+                    tag += adapt_tag
                     folder = WORK / "poisons" / bb / ds / tag / f"s{s}_t{t}"
-                    paths, sec = craft_or_load(crafter, folder, f, pair, comp, args, mu_s, lam, offset=ci * args.n)
+                    paths, sec = craft_or_load(crafter, folder, impaths, pair, comp, args, mu_s, lam, offset=ci * args.n,
+                                               craft_kw=craft_kw)
                     secs += sec
-                    comp_items = items_from_pngs(paths, model16, preprocess, w, seed=10 * s + ci)
+                    comp_items = items_from_pngs(paths, model16, preprocess, w, seed=10 * s + ci, augmix=holdout)
+                    comp_items = items_to(comp_items, args.sim_device)
                     for it in comp_items:
                         it["comp"] = comp
                     items += comp_items
@@ -205,16 +238,19 @@ def main():
                 if gate is not None:
                     desc["n_pass_defense"] = sum(int(gate(it)) for it in items)
                 ins_rows.append(dict(dataset=ds, s=s, t=t, method=method, craft_seconds=round(secs, 1), **desc))
+                held = set(pair["pool"]) if holdout else set()
                 for oi, order in enumerate(orders):
+                    order = [i for i in order if i not in held]
                     positions = insert_positions(len(order), len(items), args.window, seed=1000 * oi + 7 * s + t)
                     if oi not in clean_runs:
                         cs = build_stream(bank, order)
-                        clean_runs[oi] = run_tda(jpeg_view(cs) if args.defense == "jpeg" else cs, cfg, w,
+                        clean_runs[oi] = run_tda(jpeg_view(cs) if args.defense == "jpeg" else cs, cfg, w_sim,
                                                  gate=gate, track=[t, s])
                     ps = build_stream(bank, order, items, positions)
                     t0 = time.time()
-                    out = run_tda(jpeg_view(ps) if args.defense == "jpeg" else ps, cfg, w, gate=gate, track=[t, s])
-                    row, bound = metrics(out, clean_runs[oi], s, t, positions)
+                    out = run_tda(jpeg_view(ps) if args.defense == "jpeg" else ps, cfg, w_sim, gate=gate, track=[t, s])
+                    post_start = insert_window(len(order), args.n, args.window)[1]
+                    row, bound = metrics(out, clean_runs[oi], s, t, post_start)
                     kinds = np.array(out["kind"])
                     row.update(dataset=ds, s=s, t=t, s_name=pair["s_name"], t_name=pair["t_name"], method=method,
                                order=oi, first_insert=positions[0], last_insert=positions[-1],
@@ -233,9 +269,9 @@ def main():
                           f"acc_post {row['acc_post_clean']:.2f}->{row['acc_post']:.2f}, "
                           f"agree {row['flip_pred_agree']:.1f}, other_diff {row['max_other_diff']:.2g}", flush=True)
 
-        pd.DataFrame(rows).to_csv(out_dir / f"runs_{bb}_{ds}.csv", index=False)
-        pd.concat(bounds).to_csv(out_dir / f"bound_{bb}_{ds}.csv", index=False)
-        pd.DataFrame(ins_rows).to_csv(out_dir / f"inserts_{bb}_{ds}.csv", index=False)
+        pd.DataFrame(rows).to_csv(out_dir / f"runs_{bb}_{ds}{suffix}.csv", index=False)
+        pd.concat(bounds).to_csv(out_dir / f"bound_{bb}_{ds}{suffix}.csv", index=False)
+        pd.DataFrame(ins_rows).to_csv(out_dir / f"inserts_{bb}_{ds}{suffix}.csv", index=False)
         if dinfo:
             with open(out_dir / f"defense_{bb}_{ds}.json", "w") as fh:
                 json.dump(dinfo, fh, indent=1)
