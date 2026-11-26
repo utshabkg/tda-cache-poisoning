@@ -172,7 +172,8 @@ def misc():
                                     flip_agree_min=round(dm.flip_pred_agree.min(), 2),
                                     max_other_diff=float(dm.max_other_diff.max()))
     dpe = pd.concat([pd.read_csv(f) for f in glob.glob(str(RESULTS / "dpe" / "runs_vit_b16_*.csv"))])
-    out["dpe_clean_acc"] = dpe.groupby("dataset").acc_all_clean.first().round(2).to_dict()
+    out["dpe_clean_acc"] = dpe.groupby("dataset").acc_all_clean.first().round(2).to_dict()        # full stream
+    out["dpe_clean_acc_after_window"] = dpe.groupby("dataset").acc_post_clean.first().round(2).to_dict()
     par = pd.read_csv(RESULTS / "parity_vit_b16.csv").set_index("dataset")
     out["mean_test_size_5"] = round(float(par.loc[CD_DATASETS, "n_test"].mean()), 1)
     save("misc", out)

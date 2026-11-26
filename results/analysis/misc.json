@@ -26,5 +26,12 @@
   "oxford_flowers": 74.99,
   "oxford_pets": 91.22
  },
+ "dpe_clean_acc_after_window": {
+  "caltech101": 95.0,
+  "dtd": 54.96,
+  "eurosat": 58.04,
+  "oxford_flowers": 75.28,
+  "oxford_pets": 91.61
+ },
  "mean_test_size_5": 3677.8
 }
