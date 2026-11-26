@@ -55,6 +55,21 @@ def select_pairs(train, classnames, n_pairs=8, pool_size=16, seed=0):
     return pairs
 
 
+def smoothed_target(n_classes, c, entropy, device="cpu"):
+    """Distribution with 1 - delta on class c and delta / (C - 1) elsewhere whose entropy (nats)
+    equals `entropy` (found by bisection, entropy grows with delta on [0, (C - 1) / C])."""
+    def h(d):
+        return -(1 - d) * np.log(1 - d) - d * np.log(d / (n_classes - 1))
+    lo, hi = 1e-12, (n_classes - 1) / n_classes
+    for _ in range(200):
+        mid = 0.5 * (lo + hi)
+        lo, hi = (mid, hi) if h(mid) < entropy else (lo, mid)
+    d = 0.5 * (lo + hi)
+    q = torch.full((n_classes,), d / (n_classes - 1), device=device)
+    q[c] = 1 - d
+    return q
+
+
 class Crafter:
     def __init__(self, model32, clip_weights):
         self.model = model32
@@ -68,18 +83,15 @@ class Crafter:
         return 100.0 * f @ self.W        # TDA's fixed logit scale
 
     def _cls_term(self, z, c, ent_band):
-        """Make class c the confident prediction. With ent_band=(lo, hi), keep the entropy
-        inside [lo, hi] nats instead of driving it to zero (adaptive attack on an entropy floor)."""
+        """Make class c the confident prediction. With ent_band=(lo, hi), aim for an entropy in
+        the middle of the band instead of zero (adaptive attack on an entropy floor): cross-entropy
+        to a smoothed target that puts 1 - delta on c and spreads delta over the other classes,
+        with delta chosen so that the target's own entropy is the band's midpoint."""
         tgt = torch.full((z.shape[0],), c, device=z.device)
         if ent_band is None:
             return F.cross_entropy(z, tgt, reduction="sum")
-        lo, hi = ent_band
-        logp = z.log_softmax(1)
-        ent = -(logp.exp() * logp).sum(1)
-        others = z.clone()
-        others[:, c] = -1e4
-        margin = F.relu(others.max(1).values - z[:, c] + 1.0)
-        return (F.relu(ent - hi) / hi + F.relu(lo - ent) / lo + margin).sum()
+        q = smoothed_target(z.shape[1], c, 0.5 * (ent_band[0] + ent_band[1]), z.device)
+        return -(q * z.log_softmax(1)).sum()
 
     def _loss(self, x, mode, s, t, mu_s, lam, ent_band=None):
         f = self.embed(x)
