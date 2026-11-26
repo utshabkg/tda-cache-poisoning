@@ -120,8 +120,10 @@ def fig_ablations(bb="vit_b16", metric="acc_s"):
         ax.plot(ref.x, ref.zs, color=MUTED, lw=1, ls=":", label="zero-shot")
         for m, c in [("collide", BLUE), ("collide+evict", ORANGE)]:
             rm = r[r.method == m].sort_values("x")
-            if len(rm):
+            if len(rm) > 1:
                 ax.plot(rm.x, rm.y, color=c, marker="o", ms=3, label=METHOD_LABEL[m])
+        if not logx:
+            ax.set_xticks([x for x, _ in points])
         if logx:
             ax.set_xscale("log")
             ax.set_xticks([x for x, _ in points])

@@ -60,9 +60,9 @@ def main():
         print(f"| {SHORT.get(r.dataset, r.dataset)} | {r.method} | {r.runs} | {r.acc_s_zs:.1f} | {r.acc_s_clean:.1f} "
               f"| {r.acc_s:.1f} +- {r.acc_s_sd:.1f} | {r.flip_s_t_clean:.1f} | {r.flip_s_t:.1f} +- {r.flip_s_t_sd:.1f} "
               f"| {r.acc_post_clean:.2f} | {r.acc_post:.2f} | {r.slots_full:.0f} | {r.flip_agree:.1f} |")
-    avg = summ.groupby("method", observed=True)[["acc_s_zs", "acc_s_clean", "acc_s", "flip_s_t_clean", "flip_s_t",
+    avg = summ[summ.dataset != "V"].groupby("method", observed=True)[["acc_s_zs", "acc_s_clean", "acc_s", "flip_s_t_clean", "flip_s_t",
                                                   "acc_post_clean", "acc_post", "slots_full"]].mean()
-    print("\nMean over datasets:\n" + avg.round(2).to_string())
+    print("\nMean over the five CoOp datasets (ImageNet-V2 excluded):\n" + avg.round(2).to_string())
 
 
 if __name__ == "__main__":

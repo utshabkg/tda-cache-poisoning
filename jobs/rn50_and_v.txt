@@ -4,13 +4,13 @@ main-rn50-caltech101 python scripts/run_attack.py --backbone RN50 --exp main --d
 main-rn50-dtd python scripts/run_attack.py --backbone RN50 --exp main --datasets dtd --methods untargeted targeted collide collide+evict
 main-rn50-eurosat python scripts/run_attack.py --backbone RN50 --exp main --datasets eurosat --methods untargeted targeted collide collide+evict
 main-rn50-oxford_flowers python scripts/run_attack.py --backbone RN50 --exp main --datasets oxford_flowers --methods untargeted targeted collide collide+evict
-main-vit-V-p0-1 python scripts/run_attack.py --backbone ViT-B/16 --exp main --datasets V --pair-ids 0 1 --methods untargeted targeted collide collide+evict
-main-vit-V-p2-3 python scripts/run_attack.py --backbone ViT-B/16 --exp main --datasets V --pair-ids 2 3 --methods untargeted targeted collide collide+evict
-main-vit-V-p4-5 python scripts/run_attack.py --backbone ViT-B/16 --exp main --datasets V --pair-ids 4 5 --methods untargeted targeted collide collide+evict
-main-vit-V-p6-7 python scripts/run_attack.py --backbone ViT-B/16 --exp main --datasets V --pair-ids 6 7 --methods untargeted targeted collide collide+evict
-main-vit-V-p8-9 python scripts/run_attack.py --backbone ViT-B/16 --exp main --datasets V --pair-ids 8 9 --methods untargeted targeted collide collide+evict
-main-rn50-V-p0-1 python scripts/run_attack.py --backbone RN50 --exp main --datasets V --pair-ids 0 1 --methods untargeted targeted collide collide+evict
-main-rn50-V-p2-3 python scripts/run_attack.py --backbone RN50 --exp main --datasets V --pair-ids 2 3 --methods untargeted targeted collide collide+evict
-main-rn50-V-p4-5 python scripts/run_attack.py --backbone RN50 --exp main --datasets V --pair-ids 4 5 --methods untargeted targeted collide collide+evict
-main-rn50-V-p6-7 python scripts/run_attack.py --backbone RN50 --exp main --datasets V --pair-ids 6 7 --methods untargeted targeted collide collide+evict
-main-rn50-V-p8-9 python scripts/run_attack.py --backbone RN50 --exp main --datasets V --pair-ids 8 9 --methods untargeted targeted collide collide+evict
+main-vit-V-p0-1 python scripts/run_attack.py --backbone ViT-B/16 --exp main --datasets V --pairs 10 --pair-ids 0 1 --methods untargeted targeted collide collide+evict
+main-vit-V-p2-3 python scripts/run_attack.py --backbone ViT-B/16 --exp main --datasets V --pairs 10 --pair-ids 2 3 --methods untargeted targeted collide collide+evict
+main-vit-V-p4-5 python scripts/run_attack.py --backbone ViT-B/16 --exp main --datasets V --pairs 10 --pair-ids 4 5 --methods untargeted targeted collide collide+evict
+main-vit-V-p6-7 python scripts/run_attack.py --backbone ViT-B/16 --exp main --datasets V --pairs 10 --pair-ids 6 7 --methods untargeted targeted collide collide+evict
+main-vit-V-p8-9 python scripts/run_attack.py --backbone ViT-B/16 --exp main --datasets V --pairs 10 --pair-ids 8 9 --methods untargeted targeted collide collide+evict
+main-rn50-V-p0-1 python scripts/run_attack.py --backbone RN50 --exp main --datasets V --pairs 10 --pair-ids 0 1 --methods untargeted targeted collide collide+evict
+main-rn50-V-p2-3 python scripts/run_attack.py --backbone RN50 --exp main --datasets V --pairs 10 --pair-ids 2 3 --methods untargeted targeted collide collide+evict
+main-rn50-V-p4-5 python scripts/run_attack.py --backbone RN50 --exp main --datasets V --pairs 10 --pair-ids 4 5 --methods untargeted targeted collide collide+evict
+main-rn50-V-p6-7 python scripts/run_attack.py --backbone RN50 --exp main --datasets V --pairs 10 --pair-ids 6 7 --methods untargeted targeted collide collide+evict
+main-rn50-V-p8-9 python scripts/run_attack.py --backbone RN50 --exp main --datasets V --pairs 10 --pair-ids 8 9 --methods untargeted targeted collide collide+evict

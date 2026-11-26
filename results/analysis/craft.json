@@ -1,0 +1,10 @@
+{
+ "plain": {
+  "median_seconds_per_set": 42.3,
+  "n": 179
+ },
+ "adaptive gate (4 copies per step)": {
+  "median_seconds_per_set": 103.5,
+  "n": 80
+ }
+}

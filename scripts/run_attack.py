@@ -111,7 +111,10 @@ def metrics(out_p, out_c, s, t, post_start):
     flipped = (pred_p == t) & (pred_c != t)
     predicted = (sc_c[:, 0] + d_t > torch.maximum(sc_c[:, 1] + d_s, ot_c)) & (pred_c != t)
     row["flip_pred_agree"] = 100.0 * (flipped[m_s] == predicted[m_s]).float().mean().item() if m_s.any() else float("nan")
+    margin_p = sc_p[:, 0] - torch.maximum(sc_p[:, 1], ot_p)   # actual poisoned-run margin of t
     bound = pd.DataFrame(dict(idx=out_c["idx"][m_s].numpy(), g=g[m_s].numpy(), d_t=d_t[m_s].numpy(),
+                              score_t_clean=sc_c[m_s, 0].numpy(), score_s_clean=sc_c[m_s, 1].numpy(),
+                              other_clean=ot_c[m_s].numpy(), margin_pois=margin_p[m_s].numpy(),
                               d_s=d_s[m_s].numpy(), vote_t_clean=vt_c[m_s, 0].numpy(), vote_s_clean=vt_c[m_s, 1].numpy(),
                               clean_pred=pred_c[m_s].numpy(), pois_pred=pred_p[m_s].numpy(),
                               flipped=flipped[m_s].numpy(), predicted=predicted[m_s].numpy(),
@@ -151,7 +154,8 @@ def main():
     bb = bb_key(args.backbone)
     out_dir = RESULTS / args.exp
     out_dir.mkdir(parents=True, exist_ok=True)
-    with open(out_dir / f"args_{bb}.json", "w") as fh:
+    tag = "-".join(args.datasets) + ("" if args.pair_ids is None else "_p" + "-".join(map(str, args.pair_ids)))
+    with open(out_dir / f"args_{bb}_{tag}.json", "w") as fh:   # one file per job, not shared
         json.dump(vars(args), fh, indent=1)
 
     model16, preprocess = load_clip(args.backbone)

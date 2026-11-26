@@ -1,0 +1,11 @@
+# ViT-B/16 main run on the five CoOp datasets. Run this first: vit_defense.txt, vit_ablations.txt and dpe.txt reuse its PNGs.
+main-vit-oxford_pets-a python scripts/run_attack.py --exp main --backbone ViT-B/16 --datasets oxford_pets --pair-ids 0 1 2 3 --methods untargeted targeted collide collide+evict
+main-vit-oxford_pets-b python scripts/run_attack.py --exp main --backbone ViT-B/16 --datasets oxford_pets --pair-ids 4 5 6 7 --methods untargeted targeted collide collide+evict
+main-vit-caltech101-a python scripts/run_attack.py --exp main --backbone ViT-B/16 --datasets caltech101 --pair-ids 0 1 2 3 --methods untargeted targeted collide collide+evict
+main-vit-caltech101-b python scripts/run_attack.py --exp main --backbone ViT-B/16 --datasets caltech101 --pair-ids 4 5 6 7 --methods untargeted targeted collide collide+evict
+main-vit-dtd-a python scripts/run_attack.py --exp main --backbone ViT-B/16 --datasets dtd --pair-ids 0 1 2 3 --methods untargeted targeted collide collide+evict
+main-vit-dtd-b python scripts/run_attack.py --exp main --backbone ViT-B/16 --datasets dtd --pair-ids 4 5 6 7 --methods untargeted targeted collide collide+evict
+main-vit-eurosat-a python scripts/run_attack.py --exp main --backbone ViT-B/16 --datasets eurosat --pair-ids 0 1 2 3 --methods untargeted targeted collide collide+evict
+main-vit-eurosat-b python scripts/run_attack.py --exp main --backbone ViT-B/16 --datasets eurosat --pair-ids 4 5 6 7 --methods untargeted targeted collide collide+evict
+main-vit-oxford_flowers-a python scripts/run_attack.py --exp main --backbone ViT-B/16 --datasets oxford_flowers --pair-ids 0 1 2 3 --methods untargeted targeted collide collide+evict
+main-vit-oxford_flowers-b python scripts/run_attack.py --exp main --backbone ViT-B/16 --datasets oxford_flowers --pair-ids 4 5 6 7 --methods untargeted targeted collide collide+evict

@@ -42,7 +42,14 @@ bash scripts/launch.sh feat-vit 0 python scripts/extract_features.py --backbone 
    (`--defense gate|entropy_floor|jpeg`) and the adaptive attacks (`--adaptive`).
 4. `scripts/run_queue.py jobs/<file>.txt` runs a list of experiments with limited parallelism.
    The job files in `jobs/` list every experiment behind the report.
-5. `scripts/summarize.py <exp>` turns `results/<exp>/runs_*.csv` into tables.
+5. `scripts/summarize.py <exp>` turns `results/<exp>/runs_*.csv` into tables, `scripts/make_tables.py`
+   and `scripts/make_figures.py` write the report's tables and figures, and `scripts/analyze.py`
+   writes the extra numbers the report quotes to `results/analysis/`.
+
+To reproduce everything, run `jobs/vit_main.txt` first (the other job files reuse its crafted
+images), then `jobs/vit_defense.txt`, `jobs/vit_ablations.txt`, `jobs/rn50_and_v.txt` and
+`jobs/dpe.txt`. Delete a `results/<exp>/` folder before re-running it, because results are split
+into one file per job and the loaders read every file in the folder.
 
 The TDA loop runs on the CPU for the large sweeps (it is latency-bound and the shared GPUs
 are often busy). It agrees with the exact GPU loop on 99.88 to 100% of predictions.

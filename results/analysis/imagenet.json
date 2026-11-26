@@ -1,0 +1,47 @@
+{
+ "vit_b16|collide": {
+  "t_full": 70.0,
+  "s_full": 0.0,
+  "mean_push": 0.252,
+  "max_push": 1.049,
+  "median_gap": 5.156,
+  "share_gap_below_push_bound": 17.1,
+  "n_s_images_per_run": 4.5
+ },
+ "vit_b16|collide+evict": {
+  "t_full": 70.0,
+  "s_full": 100.0,
+  "mean_push": 0.707,
+  "max_push": 2.374,
+  "median_gap": 5.156,
+  "share_gap_below_push_bound": 62.6,
+  "n_s_images_per_run": 4.5
+ },
+ "rn50|collide": {
+  "t_full": 60.0,
+  "s_full": 0.0,
+  "mean_push": 0.165,
+  "max_push": 0.727,
+  "median_gap": 6.203,
+  "share_gap_below_push_bound": 18.1,
+  "n_s_images_per_run": 4.5
+ },
+ "rn50|collide+evict": {
+  "t_full": 60.0,
+  "s_full": 100.0,
+  "mean_push": 0.444,
+  "max_push": 1.461,
+  "median_gap": 6.203,
+  "share_gap_below_push_bound": 48.0,
+  "n_s_images_per_run": 4.5
+ },
+ "vit_b16|oxford_pets|collide+evict": {
+  "mean_push_over_alpha": 1.333
+ },
+ "vit_b16|eurosat|collide+evict": {
+  "mean_push_over_alpha": 1.581
+ },
+ "vit_b16|V|collide+evict": {
+  "mean_push_over_alpha": 0.707
+ }
+}

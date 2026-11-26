@@ -1,0 +1,131 @@
+{
+ "def_gate": {
+  "clean_acc_with": 72.24,
+  "clean_acc_without": 72.24,
+  "clean_refused_per_run": 83.6,
+  "checks_per_run": 585.3,
+  "calibration": {
+   "oxford_pets": {
+    "tau": 0.22128814458847046,
+    "train_frr": 0.0859375,
+    "train_label_flip": 0.0859375
+   },
+   "dtd": {
+    "tau": 0.2592417001724243,
+    "train_frr": 0.27624112367630005,
+    "train_label_flip": 0.27624112367630005
+   },
+   "oxford_flowers": {
+    "tau": 0.19914954900741577,
+    "train_frr": 0.1676032543182373,
+    "train_label_flip": 0.1676032543182373
+   },
+   "eurosat": {
+    "tau": 0.2804136872291565,
+    "train_frr": 0.3657037019729614,
+    "train_label_flip": 0.3657037019729614
+   },
+   "caltech101": {
+    "tau": 0.1500711441040039,
+    "train_frr": 0.05014532804489136,
+    "train_label_flip": 0.036579430103302
+   }
+  }
+ },
+ "def_gate_frr0.01": {
+  "clean_acc_with": 72.26,
+  "clean_acc_without": 72.24,
+  "clean_refused_per_run": 80.6,
+  "checks_per_run": 583.6,
+  "calibration": {
+   "oxford_pets": {
+    "tau": 0.22128814458847046,
+    "train_frr": 0.0859375,
+    "train_label_flip": 0.0859375
+   },
+   "dtd": {
+    "tau": 0.2592417001724243,
+    "train_frr": 0.27624112367630005,
+    "train_label_flip": 0.27624112367630005
+   },
+   "oxford_flowers": {
+    "tau": 0.19914954900741577,
+    "train_frr": 0.1676032543182373,
+    "train_label_flip": 0.1676032543182373
+   },
+   "eurosat": {
+    "tau": 0.2804136872291565,
+    "train_frr": 0.3657037019729614,
+    "train_label_flip": 0.3657037019729614
+   },
+   "caltech101": {
+    "tau": 0.26524418592453003,
+    "train_frr": 0.036579430103302,
+    "train_label_flip": 0.036579430103302
+   }
+  }
+ },
+ "def_gate_frr0.1": {
+  "clean_acc_with": 72.23,
+  "clean_acc_without": 72.24,
+  "clean_refused_per_run": 92.9,
+  "checks_per_run": 591.2,
+  "calibration": {
+   "oxford_pets": {
+    "tau": 0.12273707240819931,
+    "train_frr": 0.10020381212234497,
+    "train_label_flip": 0.0859375
+   },
+   "dtd": {
+    "tau": 0.2592417001724243,
+    "train_frr": 0.27624112367630005,
+    "train_label_flip": 0.27624112367630005
+   },
+   "oxford_flowers": {
+    "tau": 0.19914954900741577,
+    "train_frr": 0.1676032543182373,
+    "train_label_flip": 0.1676032543182373
+   },
+   "eurosat": {
+    "tau": 0.2804136872291565,
+    "train_frr": 0.3657037019729614,
+    "train_label_flip": 0.3657037019729614
+   },
+   "caltech101": {
+    "tau": 0.1179923415184021,
+    "train_frr": 0.10004842281341553,
+    "train_label_flip": 0.036579430103302
+   }
+  }
+ },
+ "def_floor": {
+  "clean_acc_with": 72.21,
+  "clean_acc_without": 72.24,
+  "clean_refused_per_run": 39.4,
+  "checks_per_run": 574.5,
+  "calibration": {
+   "oxford_pets": {
+    "h_min": 0.004079131875187159
+   },
+   "dtd": {
+    "h_min": 0.07016967982053757
+   },
+   "oxford_flowers": {
+    "h_min": 0.0188452135771513
+   },
+   "eurosat": {
+    "h_min": 0.1070544421672821
+   },
+   "caltech101": {
+    "h_min": 0.0006838941480964422
+   }
+  }
+ },
+ "def_jpeg": {
+  "clean_acc_with": 71.6,
+  "clean_acc_without": 72.24,
+  "clean_refused_per_run": 0.0,
+  "checks_per_run": 0.0,
+  "calibration": {}
+ }
+}

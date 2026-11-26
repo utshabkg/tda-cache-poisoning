@@ -1,0 +1,30 @@
+{
+ "vit_b16|collide": {
+  "flip_agree_mean": 99.86,
+  "flip_agree_min": 96.43,
+  "max_other_diff": 0.0
+ },
+ "vit_b16|collide+evict": {
+  "flip_agree_mean": 99.67,
+  "flip_agree_min": 87.5,
+  "max_other_diff": 0.0
+ },
+ "rn50|collide": {
+  "flip_agree_mean": 99.94,
+  "flip_agree_min": 96.3,
+  "max_other_diff": 0.0
+ },
+ "rn50|collide+evict": {
+  "flip_agree_mean": 99.86,
+  "flip_agree_min": 93.75,
+  "max_other_diff": 0.0
+ },
+ "dpe_clean_acc": {
+  "caltech101": 95.13,
+  "dtd": 54.49,
+  "eurosat": 57.77,
+  "oxford_flowers": 74.99,
+  "oxford_pets": 91.22
+ },
+ "mean_test_size_5": 3677.8
+}
