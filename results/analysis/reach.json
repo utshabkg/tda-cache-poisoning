@@ -1,0 +1,98 @@
+{
+ "vit_b16|V": {
+  "alpha": 1.0,
+  "median_gap_logits": 5.16,
+  "median_gap_over_alpha": 5.16,
+  "share_within_6alpha": 62.6,
+  "mean_push_over_alpha": 0.71,
+  "pct_flipped": 0.8
+ },
+ "vit_b16|caltech101": {
+  "alpha": 5.0,
+  "median_gap_logits": 10.84,
+  "median_gap_over_alpha": 2.17,
+  "share_within_6alpha": 100.0,
+  "mean_push_over_alpha": 1.23,
+  "pct_flipped": 23.3
+ },
+ "vit_b16|dtd": {
+  "alpha": 2.0,
+  "median_gap_logits": 2.95,
+  "median_gap_over_alpha": 1.48,
+  "share_within_6alpha": 99.5,
+  "mean_push_over_alpha": 1.78,
+  "pct_flipped": 23.0
+ },
+ "vit_b16|eurosat": {
+  "alpha": 4.0,
+  "median_gap_logits": 2.69,
+  "median_gap_over_alpha": 0.67,
+  "share_within_6alpha": 100.0,
+  "mean_push_over_alpha": 1.58,
+  "pct_flipped": 66.1
+ },
+ "vit_b16|oxford_flowers": {
+  "alpha": 1.0,
+  "median_gap_logits": 3.94,
+  "median_gap_over_alpha": 3.94,
+  "share_within_6alpha": 65.4,
+  "mean_push_over_alpha": 2.7,
+  "pct_flipped": 13.5
+ },
+ "vit_b16|oxford_pets": {
+  "alpha": 2.0,
+  "median_gap_logits": 5.44,
+  "median_gap_over_alpha": 2.72,
+  "share_within_6alpha": 95.6,
+  "mean_push_over_alpha": 1.33,
+  "pct_flipped": 17.1
+ },
+ "rn50|V": {
+  "alpha": 1.0,
+  "median_gap_logits": 6.2,
+  "median_gap_over_alpha": 6.2,
+  "share_within_6alpha": 48.0,
+  "mean_push_over_alpha": 0.44,
+  "pct_flipped": 0.0
+ },
+ "rn50|caltech101": {
+  "alpha": 5.0,
+  "median_gap_logits": 8.46,
+  "median_gap_over_alpha": 1.69,
+  "share_within_6alpha": 100.0,
+  "mean_push_over_alpha": 1.24,
+  "pct_flipped": 35.1
+ },
+ "rn50|dtd": {
+  "alpha": 2.0,
+  "median_gap_logits": 3.53,
+  "median_gap_over_alpha": 1.77,
+  "share_within_6alpha": 98.9,
+  "mean_push_over_alpha": 1.88,
+  "pct_flipped": 26.8
+ },
+ "rn50|eurosat": {
+  "alpha": 4.0,
+  "median_gap_logits": 1.56,
+  "median_gap_over_alpha": 0.39,
+  "share_within_6alpha": 100.0,
+  "mean_push_over_alpha": 1.48,
+  "pct_flipped": 74.2
+ },
+ "rn50|oxford_flowers": {
+  "alpha": 1.0,
+  "median_gap_logits": 3.31,
+  "median_gap_over_alpha": 3.31,
+  "share_within_6alpha": 93.0,
+  "mean_push_over_alpha": 2.56,
+  "pct_flipped": 22.4
+ },
+ "rn50|oxford_pets": {
+  "alpha": 2.0,
+  "median_gap_logits": 4.0,
+  "median_gap_over_alpha": 2.0,
+  "share_within_6alpha": 98.5,
+  "mean_push_over_alpha": 1.35,
+  "pct_flipped": 28.0
+ }
+}

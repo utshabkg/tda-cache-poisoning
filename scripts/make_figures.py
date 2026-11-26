@@ -71,7 +71,7 @@ def fig_bound(bb="vit_b16"):
         ax.text(11.8, cap + 0.12, rf"bound ${cap}\alpha$", ha="right", va="bottom", fontsize=6.5, color=INK)
         ax.text(5.4, 4.6, "$y=g$", ha="left", va="top", fontsize=6.5, color=INK2)
         ax.set_xlim(-0.2, 12)
-        ax.set_ylim(lim)
+        ax.set_ylim(-1.0, lim[1])         # lowest net push is -0.89 alpha, so every point shows
         ax.set_title(METHOD_LABEL[method])
         ax.set_xlabel(r"clean gap $g/\alpha$")
         n_flip, n = int(keep.sum()), len(d)
@@ -79,7 +79,7 @@ def fig_bound(bb="vit_b16"):
         print(f"[bound] {method}: {n} images, {n_flip} flipped, flipped below diagonal: {below}, "
               f"max y/alpha {y.max():.2f}")
     axes[0].set_ylabel(r"net push $(\Delta_t-\Delta_s)/\alpha$")
-    axes[0].legend(loc="upper right", markerscale=3, handletextpad=0.2, borderaxespad=0.1)
+    axes[0].legend(loc="upper left", markerscale=3, handletextpad=0.2, borderaxespad=0.1)
     fig.tight_layout(w_pad=0.6)
     save(fig, f"bound_{bb}")
 

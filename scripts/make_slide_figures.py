@@ -224,7 +224,7 @@ def fig_bound():
         ax.text(11.8, cap + 0.15, f"bound {cap}α", ha="right", va="bottom", fontsize=16, color=INK)
         ax.text(4.4, 6.5, "push = gap", ha="right", va="bottom", fontsize=15, color=INK2)
         ax.set_xlim(-0.2, 12)
-        ax.set_ylim(-0.2, 7.5)
+        ax.set_ylim(-1.0, 7.5)
         ax.grid(axis="x", visible=True)
         ax.set_title("collide" if method == "collide" else "collide + evict")
         ax.set_xlabel("clean gap g / α")

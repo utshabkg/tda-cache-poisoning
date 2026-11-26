@@ -1,0 +1,92 @@
+{
+ "vit_b16|oxford_pets": {
+  "per_order": [
+   89.98,
+   90.13,
+   89.8
+  ],
+  "spread": 0.33,
+  "ours_minus_paper": 0.93
+ },
+ "vit_b16|caltech101": {
+  "per_order": [
+   93.78,
+   93.83,
+   94.23
+  ],
+  "spread": 0.45,
+  "ours_minus_paper": -0.2
+ },
+ "vit_b16|dtd": {
+  "per_order": [
+   44.98,
+   45.44,
+   45.57
+  ],
+  "spread": 0.59,
+  "ours_minus_paper": -2.54
+ },
+ "vit_b16|eurosat": {
+  "per_order": [
+   61.95,
+   59.19,
+   60.29
+  ],
+  "spread": 2.76,
+  "ours_minus_paper": 3.67
+ },
+ "vit_b16|oxford_flowers": {
+  "per_order": [
+   71.67,
+   71.54,
+   71.27
+  ],
+  "spread": 0.41,
+  "ours_minus_paper": 0.08
+ },
+ "rn50|oxford_pets": {
+  "per_order": [
+   85.98,
+   85.74,
+   85.86
+  ],
+  "spread": 0.24,
+  "ours_minus_paper": -0.54
+ },
+ "rn50|caltech101": {
+  "per_order": [
+   89.5,
+   89.63,
+   90.18
+  ],
+  "spread": 0.68,
+  "ours_minus_paper": -0.21
+ },
+ "rn50|dtd": {
+  "per_order": [
+   44.39,
+   43.93,
+   44.45
+  ],
+  "spread": 0.53,
+  "ours_minus_paper": -0.48
+ },
+ "rn50|eurosat": {
+  "per_order": [
+   39.77,
+   43.44,
+   42.39
+  ],
+  "spread": 3.68,
+  "ours_minus_paper": -2.27
+ },
+ "rn50|oxford_flowers": {
+  "per_order": [
+   68.92,
+   68.29,
+   68.16
+  ],
+  "spread": 0.77,
+  "ours_minus_paper": -0.21
+ }
+}

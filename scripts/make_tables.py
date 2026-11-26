@@ -72,7 +72,7 @@ def table_setup(out):
   \end{tabular}
   \caption{Datasets, TDA's positive-cache settings, and our reproduction of TDA (accuracy in \%).
   Ours runs TDA's cache rules on stored CLIP outputs, Official runs the unmodified TDA code on the same seeded stream, and Paper is from~\cite{karmanov2024tda}.
-  The paper runs all datasets in one process, so its stream orders differ from ours.
+  The paper's script runs all datasets in one process, so its stream orders differ from ours on every dataset except Caltech101, which it runs first.
   ImageNet-V2 uses TDA's 64 AugMix views per image, which the seeded data loader makes reproducible.}
   \label{tab:setup}
 \end{table*}

@@ -1,0 +1,99 @@
+{
+ "vit_b16|collide": {
+  "n_all": 21214,
+  "n_not_t": 17891,
+  "flipped": 5251,
+  "disagree": 51,
+  "disagree_predicted_not_flipped": 22,
+  "disagree_by_dataset": {
+   "eurosat": 46,
+   "oxford_pets": 3,
+   "dtd": 2
+  },
+  "agree_all": 99.76,
+  "agree_not_t": 99.71,
+  "flipped_with_gap_at_or_above_bound": 0,
+  "max_flipped_gap_over_alpha": 1.36,
+  "max_push_over_alpha": 2.25,
+  "max_gap_minus_push_flipped_logits": 0.0312,
+  "n_delta_s_positive": 0,
+  "max_delta_s": 0.0,
+  "n_push_below_minus_0p2_alpha": 404,
+  "min_push_over_alpha": -0.89
+ },
+ "vit_b16|collide+evict": {
+  "n_all": 21214,
+  "n_not_t": 17891,
+  "flipped": 10185,
+  "disagree": 44,
+  "disagree_predicted_not_flipped": 28,
+  "disagree_by_dataset": {
+   "eurosat": 36,
+   "oxford_flowers": 4,
+   "dtd": 2,
+   "oxford_pets": 2
+  },
+  "agree_all": 99.79,
+  "agree_not_t": 99.75,
+  "flipped_with_gap_at_or_above_bound": 0,
+  "max_flipped_gap_over_alpha": 3.62,
+  "max_push_over_alpha": 4.68,
+  "max_gap_minus_push_flipped_logits": 0.0235,
+  "n_delta_s_positive": 49,
+  "max_delta_s": 0.0735,
+  "n_push_below_minus_0p2_alpha": 2,
+  "min_push_over_alpha": -0.25
+ },
+ "rn50|collide": {
+  "n_all": 21214,
+  "n_not_t": 16779,
+  "flipped": 7449,
+  "disagree": 25,
+  "disagree_predicted_not_flipped": 9,
+  "disagree_by_dataset": {
+   "eurosat": 23,
+   "oxford_pets": 1,
+   "oxford_flowers": 1
+  },
+  "agree_all": 99.88,
+  "agree_not_t": 99.85,
+  "flipped_with_gap_at_or_above_bound": 0,
+  "max_flipped_gap_over_alpha": 1.22,
+  "max_push_over_alpha": 2.15,
+  "max_gap_minus_push_flipped_logits": 0.0078,
+  "n_delta_s_positive": 0,
+  "max_delta_s": 0.0,
+  "n_push_below_minus_0p2_alpha": 459,
+  "min_push_over_alpha": -1.07
+ },
+ "rn50|collide+evict": {
+  "n_all": 21214,
+  "n_not_t": 16779,
+  "flipped": 10851,
+  "disagree": 24,
+  "disagree_predicted_not_flipped": 7,
+  "disagree_by_dataset": {
+   "eurosat": 17,
+   "oxford_pets": 5,
+   "dtd": 1,
+   "oxford_flowers": 1
+  },
+  "agree_all": 99.89,
+  "agree_not_t": 99.86,
+  "flipped_with_gap_at_or_above_bound": 0,
+  "max_flipped_gap_over_alpha": 3.55,
+  "max_push_over_alpha": 4.44,
+  "max_gap_minus_push_flipped_logits": 0.0333,
+  "n_delta_s_positive": 26,
+  "max_delta_s": 0.0793,
+  "n_push_below_minus_0p2_alpha": 3,
+  "min_push_over_alpha": -0.44
+ },
+ "pooled, both backbones and attacks": {
+  "n_all": 84856,
+  "n_not_t": 69340,
+  "disagree": 144,
+  "agree_all": 99.83,
+  "agree_not_t": 99.79
+ }
+}

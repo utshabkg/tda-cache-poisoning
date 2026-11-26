@@ -182,7 +182,182 @@ def ties():
                       max_abs_predicted_minus_observed_margin=round(float((pred - b.margin_pois).abs().max()), 4)))
 
 
-FUNCS = dict(spread=spread, slots=slots, imagenet=imagenet, gate=gate, craft=craft, misc=misc, ties=ties)
+CAP = {"collide": 3, "collide+evict": 6}       # K * alpha bound on the net push, in units of alpha
+
+
+def bound_rows(bb, datasets=CD_DATASETS, exp="main"):
+    """Per-image bound rows (clean images of s after the window) with a dataset and alpha column."""
+    dfs = []
+    for ds in datasets:
+        for f in sorted(glob.glob(str(RESULTS / exp / f"bound_{bb}_{ds}.csv*")) +
+                        glob.glob(str(RESULTS / exp / f"bound_{bb}_{ds}_p*.csv*"))):
+            d = pd.read_csv(f)
+            d["dataset"] = ds
+            d["alpha"] = tda_config(ds)["positive"]["alpha"]
+            dfs.append(d)
+    return pd.concat(dfs, ignore_index=True)
+
+
+def bound():
+    """The bound and the flip check, per backbone and attack, over the five CoOp datasets.
+
+    flipped / predicted are both False for images that clean TDA already labels t, so the
+    agreement is given over all images and over the images not already labeled t. `predicted`
+    uses the vote changes measured in the poisoned run, so it checks the decomposition (no other
+    score changes). The necessary condition g < K*alpha uses the clean run only.
+    """
+    out, pooled = {}, dict(n_all=0, n_not_t=0, disagree=0)
+    for bb in ["vit_b16", "rn50"]:
+        b = bound_rows(bb)
+        for m in ["collide", "collide+evict"]:
+            d = b[b.method == m]
+            not_t = d.clean_pred != d.t
+            g_a, push_a = d.g / d.alpha, (d.d_t - d.d_s) / d.alpha
+            fl, dis = d.flipped.astype(bool), d.flipped.astype(bool) != d.predicted.astype(bool)
+            out[f"{bb}|{m}"] = dict(
+                n_all=int(len(d)), n_not_t=int(not_t.sum()), flipped=int(fl.sum()),
+                disagree=int(dis.sum()), disagree_predicted_not_flipped=int((dis & ~fl).sum()),
+                disagree_by_dataset=d[dis].dataset.value_counts().to_dict(),
+                agree_all=round(100 * (1 - dis.sum() / len(d)), 2),
+                agree_not_t=round(100 * (1 - dis.sum() / not_t.sum()), 2),
+                flipped_with_gap_at_or_above_bound=int((fl & (g_a >= CAP[m])).sum()),
+                max_flipped_gap_over_alpha=round(float(g_a[fl].max()), 2),
+                max_push_over_alpha=round(float(push_a[not_t].max()), 2),
+                max_gap_minus_push_flipped_logits=round(float((d.g - (d.d_t - d.d_s))[fl].max()), 4),
+                n_delta_s_positive=int((d.d_s > 0).sum()), max_delta_s=round(float(d.d_s.max()), 4),
+                n_push_below_minus_0p2_alpha=int((not_t & (push_a < -0.2)).sum()),
+                min_push_over_alpha=round(float(push_a[not_t].min()), 2))
+            pooled["n_all"] += int(len(d))
+            pooled["n_not_t"] += int(not_t.sum())
+            pooled["disagree"] += int(dis.sum())
+    pooled["agree_all"] = round(100 * (1 - pooled["disagree"] / pooled["n_all"]), 2)
+    pooled["agree_not_t"] = round(100 * (1 - pooled["disagree"] / pooled["n_not_t"]), 2)
+    out["pooled, both backbones and attacks"] = pooled
+    save("bound", out)
+
+
+def reach():
+    """Why ImageNet-V2 resists: gap, share of images within the 6 alpha reach and net push, per dataset."""
+    out = {}
+    for bb in ["vit_b16", "rn50"]:
+        b = bound_rows(bb, CD_DATASETS + ["V"])
+        b = b[(b.method == "collide+evict") & (b.clean_pred != b.t)]
+        for ds, d in b.groupby("dataset"):
+            a = d.alpha.iloc[0]
+            out[f"{bb}|{ds}"] = dict(alpha=a, median_gap_logits=round(float(d.g.median()), 2),
+                                     median_gap_over_alpha=round(float((d.g / a).median()), 2),
+                                     share_within_6alpha=round(100 * float((d.g < 6 * a).mean()), 1),
+                                     mean_push_over_alpha=round(float(((d.d_t - d.d_s) / a).mean()), 2),
+                                     pct_flipped=round(100 * float(d.flipped.mean()), 1))
+    save("reach", out)
+
+
+def floor():
+    """The entropy floor per dataset: plain attack, inserts that pass it, and the adaptive attack."""
+    out = {}
+    main, plain, adapt = runs("main"), runs("def_floor"), runs("adapt_floor")
+    ins = lambda exp: pd.concat([pd.read_csv(f) for f in glob.glob(str(RESULTS / exp / "inserts_vit_b16_*.csv"))])
+    ip, ia = ins("def_floor"), ins("adapt_floor")
+    for ds in CD_DATASETS:
+        h = json.load(open(RESULTS / "def_floor" / f"defense_vit_b16_{ds}.json"))
+        p = plain[(plain.dataset == ds) & (plain.method == "collide+evict")]
+        out[ds] = dict(floor_nats=round(h.get("h_min", h.get("defense", {}).get("h_min", float("nan"))), 4),
+                       acc_s_floor=round(p.acc_s.mean(), 2), acc_s_clean_floor=round(p.acc_s_clean.mean(), 2),
+                       acc_s_no_defense=round(main[(main.dataset == ds) & (main.method == "collide+evict")].acc_s.mean(), 2),
+                       inserts_passing_of_6=round(ip[(ip.dataset == ds) & (ip.method == "collide+evict")].n_pass_defense.mean(), 2))
+    # adaptive: the collide part of a collide+evict set is the collide set itself, so evict passes = total - collide
+    c = ia[ia.method == "collide"].set_index(["dataset", "s"]).n_pass_defense
+    ce = ia[ia.method == "collide+evict"].set_index(["dataset", "s"]).n_pass_defense
+    out["adaptive"] = dict(collide_pass=int(c.sum()), collide_total=int(3 * len(c)),
+                           evict_pass=int((ce - c.reindex(ce.index)).sum()), evict_total=int(3 * len(ce)))
+    save("floor", out)
+
+
+def gate_clean():
+    """Rerun the gate on the clean streams (3 orders, CPU) and log why each image is refused."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from run_attack import stream_orders
+    from tdap import defense as D
+    from tdap.tda import FeatureBank, build_stream, run_tda
+    out, rows = {}, []
+    for ds in CD_DATASETS:
+        f = torch.load(features_path("ViT-B/16", ds), weights_only=False)
+        tau = D.calibrate_gate(f["train"], f["train_gate"], 0.05)["tau"]
+        bank = FeatureBank(f["test"], device="cpu", gate=f["test_gate"])
+        w = f["clip_weights"].to("cpu")
+        for oi, order in enumerate(stream_orders(f["official_order"], 3)):
+            log = []
+
+            def g(it):
+                keep = it["gate_pred"] == it["pred"]
+                ok = bool(keep and D.gate_distance(it["feat"], it["gate_feat"]).item() <= tau)
+                log.append((keep, ok, float(it["loss"].float().reshape(-1)[0])))
+                return ok
+            run_tda(build_stream(bank, order), tda_config(ds), w, gate=g)
+            L = pd.DataFrame(log, columns=["label_kept", "admitted", "entropy"])
+            ref = L[~L.admitted]
+            rows.append(dict(dataset=ds, order=oi, n_stream=len(order), checks=len(L), refused=len(ref),
+                             refused_label_change=int((~ref.label_kept).sum()),
+                             median_entropy_refused=float(ref.entropy.median()),
+                             median_entropy_admitted=float(L[L.admitted].entropy.median())))
+    r = pd.DataFrame(rows)
+    per = r.groupby("dataset").mean(numeric_only=True)
+    for ds, x in per.iterrows():
+        out[ds] = dict(refused_per_run=round(x.refused, 1), checks_per_run=round(x.checks, 1),
+                       checks_share_of_stream=round(100 * x.checks / x.n_stream, 1),
+                       label_change_share_of_refused=round(100 * x.refused_label_change / x.refused, 1),
+                       median_entropy_refused=round(x.median_entropy_refused, 2),
+                       median_entropy_admitted=round(x.median_entropy_admitted, 2))
+    out["mean over datasets"] = dict(refused_per_run=round(per.refused.mean(), 1), checks_per_run=round(per.checks.mean(), 1),
+                                     label_change_share_of_refused=round(100 * r.refused_label_change.sum() / r.refused.sum(), 1))
+    save("gate_clean", out)
+
+
+def craft_split():
+    """Crafting time per set of three inserts, split by backbone and by CoOp datasets vs ImageNet-V2."""
+    out = {}
+    for exp in ["main", "adapt_gate"]:
+        for bb in ["vit_b16", "rn50"]:
+            fs = glob.glob(str(RESULTS / exp / f"inserts_{bb}_*.csv"))
+            if not fs:
+                continue
+            ins = pd.concat([pd.read_csv(f) for f in fs])
+            ins = ins[ins.craft_seconds > 0]
+            for grp, d in [("coop", ins[ins.dataset != "V"]), ("imagenet_v2", ins[ins.dataset == "V"])]:
+                if len(d):
+                    out[f"{exp}|{bb}|{grp}"] = dict(median_seconds=round(float(d.craft_seconds.median()), 1), n=int(len(d)))
+    save("craft_split", out)
+
+
+def orders():
+    """Clean TDA after the insertion window, per stream order, against the gap to the paper."""
+    out = {}
+    for bb in ["vit_b16", "rn50"]:
+        d = runs("main", bb)
+        par = pd.read_csv(RESULTS / f"parity_{bb}.csv").set_index("dataset")
+        for ds in CD_DATASETS:
+            per = d[d.dataset == ds].groupby("order").acc_post_clean.mean()
+            out[f"{bb}|{ds}"] = dict(per_order=per.round(2).tolist(), spread=round(float(per.max() - per.min()), 2),
+                                     ours_minus_paper=round(float(par.loc[ds, "tda_sim"] - par.loc[ds, "paper_tda"]), 2))
+    save("orders", out)
+
+
+def hypothesis():
+    """Runs where a class other than s and t changed score (the proposition's hypothesis failed)."""
+    out = {}
+    for exp_dir in sorted(p for p in RESULTS.iterdir() if p.is_dir() and list(p.glob("runs_*.csv"))):
+        d = pd.concat([pd.read_csv(f) for f in exp_dir.glob("runs_*.csv")])
+        d = d[d.method.isin(["collide", "collide+evict"])]
+        if len(d) and "max_other_diff" in d:          # the DPE replay does not log it
+            bad = d[d.max_other_diff > 0]
+            out[exp_dir.name] = dict(runs=int(len(d)), runs_other_changed=int(len(bad)),
+                                     where=sorted({f"{r.dataset} s={r.s} {r.method}" for r in bad.itertuples()})[:6])
+    save("hypothesis", out)
+
+
+FUNCS = dict(spread=spread, slots=slots, imagenet=imagenet, gate=gate, craft=craft, misc=misc, ties=ties,
+             bound=bound, reach=reach, floor=floor, gate_clean=gate_clean, craft_split=craft_split, orders=orders,
+             hypothesis=hypothesis)
 
 if __name__ == "__main__":
     for name in (sys.argv[1:] or FUNCS):

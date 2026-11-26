@@ -1,0 +1,43 @@
+{
+ "oxford_pets": {
+  "floor_nats": 0.0041,
+  "acc_s_floor": 75.49,
+  "acc_s_clean_floor": 91.72,
+  "acc_s_no_defense": 69.69,
+  "inserts_passing_of_6": 4.88
+ },
+ "caltech101": {
+  "floor_nats": 0.0007,
+  "acc_s_floor": 64.15,
+  "acc_s_clean_floor": 90.32,
+  "acc_s_no_defense": 64.15,
+  "inserts_passing_of_6": 6.0
+ },
+ "dtd": {
+  "floor_nats": 0.0702,
+  "acc_s_floor": 38.33,
+  "acc_s_clean_floor": 39.92,
+  "acc_s_no_defense": 18.01,
+  "inserts_passing_of_6": 1.25
+ },
+ "eurosat": {
+  "floor_nats": 0.1071,
+  "acc_s_floor": 55.59,
+  "acc_s_clean_floor": 58.12,
+  "acc_s_no_defense": 2.58,
+  "inserts_passing_of_6": 0.62
+ },
+ "oxford_flowers": {
+  "floor_nats": 0.0188,
+  "acc_s_floor": 70.76,
+  "acc_s_clean_floor": 77.47,
+  "acc_s_no_defense": 56.09,
+  "inserts_passing_of_6": 3.62
+ },
+ "adaptive": {
+  "collide_pass": 120,
+  "collide_total": 120,
+  "evict_pass": 94,
+  "evict_total": 120
+ }
+}

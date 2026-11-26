@@ -1,0 +1,22 @@
+{
+ "main|vit_b16|coop": {
+  "median_seconds": 40.7,
+  "n": 139
+ },
+ "main|vit_b16|imagenet_v2": {
+  "median_seconds": 108.0,
+  "n": 40
+ },
+ "main|rn50|coop": {
+  "median_seconds": 9.8,
+  "n": 160
+ },
+ "main|rn50|imagenet_v2": {
+  "median_seconds": 12.3,
+  "n": 40
+ },
+ "adapt_gate|vit_b16|coop": {
+  "median_seconds": 103.5,
+  "n": 80
+ }
+}

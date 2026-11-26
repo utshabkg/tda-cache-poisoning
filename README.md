@@ -33,7 +33,8 @@ bash scripts/launch.sh feat-vit 0 python scripts/extract_features.py --backbone 
 
 1. `scripts/extract_features.py` computes CLIP outputs (fp16, batch size 1, exactly as TDA
    does) for every test image in TDA's own stream order, plus one consistency-gate copy and
-   one JPEG copy per image, and the same for the train split.
+   one JPEG copy per test image (not on ImageNet-V2), and the clean output plus one gate copy
+   for every train image.
 2. `scripts/parity_check.py` runs TDA on those features and compares it with the unmodified
    official runner in `third_party/TDA`.
 3. `scripts/run_attack.py` crafts the inserted images (saved as 8-bit PNGs), runs TDA on a
@@ -44,7 +45,9 @@ bash scripts/launch.sh feat-vit 0 python scripts/extract_features.py --backbone 
    The job files in `jobs/` list every experiment behind the report.
 5. `scripts/summarize.py <exp>` turns `results/<exp>/runs_*.csv` into tables, `scripts/make_tables.py`
    and `scripts/make_figures.py` write the report's tables and figures, and `scripts/analyze.py`
-   writes the extra numbers the report quotes to `results/analysis/`.
+   writes the extra numbers the report quotes to `results/analysis/` (`gate_clean` replays the
+   gate on clean streams on the CPU, the others only read `results/`).
+   `scripts/make_slide_figures.py` makes the slide-sized charts in `figures/slides/`.
 
 To reproduce everything, run `jobs/vit_main.txt` first (the other job files reuse its crafted
 images), then `jobs/vit_defense.txt`, `jobs/vit_ablations.txt`, `jobs/rn50_and_v.txt` and
@@ -52,7 +55,7 @@ images), then `jobs/vit_defense.txt`, `jobs/vit_ablations.txt`, `jobs/rn50_and_v
 into one file per job and the loaders read every file in the folder.
 
 The TDA loop runs on the CPU for the large sweeps (it is latency-bound and the shared GPUs
-are often busy). It agrees with the exact GPU loop on 99.88 to 100% of predictions.
+are often busy). It agrees with the exact GPU loop on 99.65 to 100% of predictions.
 
 ## Reproduction of TDA (CLIP ViT-B/16)
 

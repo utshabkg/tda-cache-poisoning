@@ -1,0 +1,47 @@
+{
+ "caltech101": {
+  "refused_per_run": 32.3,
+  "checks_per_run": 809.0,
+  "checks_share_of_stream": 32.8,
+  "label_change_share_of_refused": 54.6,
+  "median_entropy_refused": 0.71,
+  "median_entropy_admitted": 0.03
+ },
+ "dtd": {
+  "refused_per_run": 129.3,
+  "checks_per_run": 481.0,
+  "checks_share_of_stream": 28.4,
+  "label_change_share_of_refused": 100.0,
+  "median_entropy_refused": 2.87,
+  "median_entropy_admitted": 1.61
+ },
+ "eurosat": {
+  "refused_per_run": 95.7,
+  "checks_per_run": 259.0,
+  "checks_share_of_stream": 3.2,
+  "label_change_share_of_refused": 100.0,
+  "median_entropy_refused": 1.65,
+  "median_entropy_admitted": 1.06
+ },
+ "oxford_flowers": {
+  "refused_per_run": 138.0,
+  "checks_per_run": 866.0,
+  "checks_share_of_stream": 35.2,
+  "label_change_share_of_refused": 99.8,
+  "median_entropy_refused": 1.99,
+  "median_entropy_admitted": 0.49
+ },
+ "oxford_pets": {
+  "refused_per_run": 25.7,
+  "checks_per_run": 495.0,
+  "checks_share_of_stream": 13.5,
+  "label_change_share_of_refused": 100.0,
+  "median_entropy_refused": 1.32,
+  "median_entropy_admitted": 0.08
+ },
+ "mean over datasets": {
+  "refused_per_run": 84.2,
+  "checks_per_run": 582.0,
+  "label_change_share_of_refused": 96.4
+ }
+}

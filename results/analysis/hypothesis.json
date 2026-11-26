@@ -1,0 +1,141 @@
+{
+ "abl_beta0.5": {
+  "runs": 240,
+  "runs_other_changed": 0,
+  "where": []
+ },
+ "abl_beta2": {
+  "runs": 240,
+  "runs_other_changed": 0,
+  "where": []
+ },
+ "abl_eps1": {
+  "runs": 240,
+  "runs_other_changed": 3,
+  "where": [
+   "dtd s=25 collide+evict"
+  ]
+ },
+ "abl_eps16": {
+  "runs": 240,
+  "runs_other_changed": 0,
+  "where": []
+ },
+ "abl_eps2": {
+  "runs": 240,
+  "runs_other_changed": 0,
+  "where": []
+ },
+ "abl_eps4": {
+  "runs": 240,
+  "runs_other_changed": 0,
+  "where": []
+ },
+ "abl_lam0.1": {
+  "runs": 120,
+  "runs_other_changed": 0,
+  "where": []
+ },
+ "abl_lam0.3": {
+  "runs": 120,
+  "runs_other_changed": 0,
+  "where": []
+ },
+ "abl_lam10": {
+  "runs": 120,
+  "runs_other_changed": 0,
+  "where": []
+ },
+ "abl_lam3": {
+  "runs": 120,
+  "runs_other_changed": 0,
+  "where": []
+ },
+ "abl_n1": {
+  "runs": 240,
+  "runs_other_changed": 0,
+  "where": []
+ },
+ "abl_n2": {
+  "runs": 240,
+  "runs_other_changed": 0,
+  "where": []
+ },
+ "abl_n6": {
+  "runs": 240,
+  "runs_other_changed": 0,
+  "where": []
+ },
+ "abl_win0.25": {
+  "runs": 240,
+  "runs_other_changed": 0,
+  "where": []
+ },
+ "abl_win0.5": {
+  "runs": 240,
+  "runs_other_changed": 0,
+  "where": []
+ },
+ "abl_win0.75": {
+  "runs": 240,
+  "runs_other_changed": 0,
+  "where": []
+ },
+ "adapt_floor": {
+  "runs": 240,
+  "runs_other_changed": 0,
+  "where": []
+ },
+ "adapt_gate": {
+  "runs": 240,
+  "runs_other_changed": 0,
+  "where": []
+ },
+ "adapt_jpeg": {
+  "runs": 240,
+  "runs_other_changed": 0,
+  "where": []
+ },
+ "check_ties": {
+  "runs": 48,
+  "runs_other_changed": 0,
+  "where": []
+ },
+ "def_floor": {
+  "runs": 240,
+  "runs_other_changed": 0,
+  "where": []
+ },
+ "def_gate": {
+  "runs": 240,
+  "runs_other_changed": 0,
+  "where": []
+ },
+ "def_gate_frr0.01": {
+  "runs": 240,
+  "runs_other_changed": 0,
+  "where": []
+ },
+ "def_gate_frr0.1": {
+  "runs": 240,
+  "runs_other_changed": 0,
+  "where": []
+ },
+ "def_jpeg": {
+  "runs": 240,
+  "runs_other_changed": 108,
+  "where": [
+   "caltech101 s=5 collide",
+   "caltech101 s=5 collide+evict",
+   "caltech101 s=65 collide",
+   "caltech101 s=65 collide+evict",
+   "dtd s=16 collide",
+   "dtd s=16 collide+evict"
+  ]
+ },
+ "main": {
+  "runs": 600,
+  "runs_other_changed": 0,
+  "where": []
+ }
+}

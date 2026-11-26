@@ -39,3 +39,4 @@ adapt-jpeg-caltech101 python scripts/run_attack.py --backbone ViT-B/16 --exp ada
 adapt-jpeg-dtd python scripts/run_attack.py --backbone ViT-B/16 --exp adapt_jpeg --datasets dtd --defense jpeg --adaptive --methods collide collide+evict
 adapt-jpeg-eurosat python scripts/run_attack.py --backbone ViT-B/16 --exp adapt_jpeg --datasets eurosat --defense jpeg --adaptive --methods collide collide+evict
 adapt-jpeg-oxford_flowers python scripts/run_attack.py --backbone ViT-B/16 --exp adapt_jpeg --datasets oxford_flowers --defense jpeg --adaptive --methods collide collide+evict
+check-ties-dtd python scripts/run_attack.py --backbone ViT-B/16 --exp check_ties --datasets dtd --methods collide collide+evict
