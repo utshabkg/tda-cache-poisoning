@@ -18,3 +18,4 @@ wandb/
 *.tar
 *.tar.gz
 *.zip
+jobs/_*

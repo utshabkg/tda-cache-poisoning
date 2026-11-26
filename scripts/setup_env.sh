@@ -18,6 +18,7 @@ conda activate "$ENV_NAME"
 
 pip install --no-cache-dir torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cu121
 pip install --no-cache-dir -r requirements.txt
+pip install --no-cache-dir --no-deps open_clip_torch==2.26.1 timm==1.0.9   # imported by DPE, never used
 
 python - <<'EOF'
 import torch, torchvision

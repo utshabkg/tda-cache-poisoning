@@ -11,3 +11,7 @@ pillow
 gdown
 wandb==0.15.12   # imported by the unmodified TDA runner
 setuptools<70    # wandb 0.15.12 imports pkg_resources
+# only for the DPE replay (third_party/DPE imports these). open_clip_torch and timm are
+# installed with --no-deps by scripts/setup_env.sh, because newer open_clip pulls in a newer torch.
+info-nce-pytorch
+scikit-learn

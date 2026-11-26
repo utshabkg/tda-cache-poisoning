@@ -36,24 +36,54 @@ bash scripts/launch.sh feat-vit 0 python scripts/extract_features.py --backbone 
    one JPEG copy per image, and the same for the train split.
 2. `scripts/parity_check.py` runs TDA on those features and compares it with the unmodified
    official runner in `third_party/TDA`.
+3. `scripts/run_attack.py` crafts the inserted images (saved as 8-bit PNGs), runs TDA on a
+   clean and a poisoned stream with the same order, and writes per-run metrics and per-image
+   bound data to `results/<exp>/`. Options cover the ablations, the defenses
+   (`--defense gate|entropy_floor|jpeg`) and the adaptive attacks (`--adaptive`).
+4. `scripts/run_queue.py jobs/<file>.txt` runs a list of experiments with limited parallelism.
+   The job files in `jobs/` list every experiment behind the report.
+5. `scripts/summarize.py <exp>` turns `results/<exp>/runs_*.csv` into tables.
 
-More steps (attack, bound analysis, defense, adaptive attack) are added as they are built.
+The TDA loop runs on the CPU for the large sweeps (it is latency-bound and the shared GPUs
+are often busy). It agrees with the exact GPU loop on 99.88 to 100% of predictions.
 
 ## Reproduction of TDA (CLIP ViT-B/16)
 
 `results/parity_vit_b16.csv`. "Ours" runs TDA over pre-computed features, "official"
-runs `third_party/TDA/tda_runner.py` on the same dataset alone.
+runs `third_party/TDA/tda_runner.py` on the same dataset alone. Both see the same
+shuffled stream, and they agree exactly. The paper runs all datasets in one process,
+so its shuffle orders differ from ours.
 
 | Dataset | Zero-shot | TDA (ours) | TDA (official) | TDA (paper) |
 |---|---|---|---|---|
+| Pets | 89.13 | 89.56 | 89.56 | 88.63 |
+| Caltech101 | 93.87 | 94.04 | 94.04 | 94.24 |
 | DTD | 44.09 | 44.86 | 44.86 | 47.40 |
+| EuroSAT | 48.31 | 61.67 | 61.67 | 58.00 |
+| Flowers102 | 70.77 | 71.50 | 71.50 | 71.42 |
+
+## Main attack result (CLIP ViT-B/16)
+
+`results/main/`, 5 datasets x 8 source/target pairs x 3 stream orders. Three inserted
+images per class, eps = 8/255, inserted in the first 10% of the stream. Accuracy on clean
+images of the source class s after the insertion window, mean over datasets:
+
+| | zero-shot | clean TDA | untargeted PGD | targeted (lambda 0) | collide | collide + evict |
+|---|---|---|---|---|---|---|
+| accuracy on s | 67.6 | 71.3 | 73.0 | 76.7 | 65.7 | 42.1 |
+| s predicted as t | | 11.2 | 10.5 | 1.0 | 20.3 | 36.2 |
+
+"collide" is the poison from the proposal (cross-entropy to t plus a pull toward the mean
+feature of s). "collide + evict" adds three images that take class s's own cache slots.
+Overall accuracy after the window moves only from 72.2 to 71.0.
 
 ## Layout
 
 ```
 tdap/          library code (paths, transforms, TDA loop over features)
 scripts/       entry points (setup, download, feature extraction, experiments)
-third_party/   unmodified TDA code at commit e697fb0 (MIT), with OpenAI CLIP
+jobs/          the experiment lists run through scripts/run_queue.py
+third_party/   unmodified TDA (commit e697fb0, with OpenAI CLIP) and DPE (commit fecae5a), MIT
 results/       small result tables (CSV/JSON) that the report numbers come from
 figures/       figures made from results/
 ```

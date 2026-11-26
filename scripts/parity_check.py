@@ -107,7 +107,10 @@ def main():
         print(row, flush=True)
         rows.append(row)
     RESULTS.mkdir(exist_ok=True)
-    pd.DataFrame(rows).to_csv(out_csv, index=False)
+    new = pd.DataFrame(rows)
+    if old is not None:   # keep rows of datasets not re-run in this call
+        new = pd.concat([old.reset_index()[lambda d: ~d["dataset"].isin(new["dataset"])], new], ignore_index=True)
+    new.to_csv(out_csv, index=False)
     print(f"wrote {out_csv}")
 
 
