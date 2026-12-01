@@ -1,8 +1,3 @@
-# local notes, not part of the code release
-CLAUDE.md
-.claude/
-PROGRESS.md
-
 # runtime output
 logs/
 __pycache__/
